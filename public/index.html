@@ -1,0 +1,704 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>WOW - Water On Wheels | Premium Water Management</title>
+    <!-- Use Inter font for a premium, Apple-like look -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600;700&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --primary: #0071e3;
+            --primary-hover: #005bb5;
+            --accent: #00c6ff;
+            --text-main: #f5f5f7;
+            --text-muted: #a1a1a6;
+            --bg-color: #000000;
+            --nav-bg: rgba(0, 0, 0, 0.6);
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: 'Inter', sans-serif;
+            scroll-behavior: smooth;
+        }
+
+        body {
+            background-color: var(--bg-color);
+            color: var(--text-main);
+            overflow-x: hidden;
+        }
+
+        /* Fixed Canvas Background */
+        .canvas-container {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100vw;
+            height: 100vh;
+            z-index: -2;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            background-color: #000;
+        }
+
+        canvas {
+            max-width: 100%;
+            max-height: 100%;
+            display: block;
+        }
+
+        /* Overlay to darken canvas slightly for text readability */
+        .canvas-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100vw;
+            height: 100vh;
+            background: linear-gradient(to bottom, rgba(0, 0, 0, 0.7) 0%, rgba(0, 0, 0, 0.3) 50%, rgba(0, 0, 0, 0.8) 100%);
+            z-index: -1;
+        }
+
+        /* Navigation */
+        nav {
+            position: fixed;
+            top: 0;
+            width: 100%;
+            height: 70px;
+            background: var(--nav-bg);
+            backdrop-filter: blur(16px);
+            -webkit-backdrop-filter: blur(16px);
+            border-bottom: 1px solid rgba(255, 255, 255, 0.05);
+            z-index: 100;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 0 5%;
+            transition: all 0.3s ease;
+        }
+
+        .logo {
+            font-size: 1.6rem;
+            font-weight: 700;
+            letter-spacing: -0.5px;
+            background: linear-gradient(90deg, #fff, var(--accent));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            text-decoration: none;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .logo span.full-name {
+            font-size: 0.8rem;
+            font-weight: 400;
+            letter-spacing: 0.5px;
+            color: var(--text-muted);
+            margin-left: 5px;
+            -webkit-text-fill-color: var(--text-muted);
+            background: none;
+            display: inline-block;
+        }
+
+        .nav-links {
+            display: flex;
+            gap: 20px;
+            align-items: center;
+            flex-wrap: wrap;
+            /* Allows wrapping on smaller desktops */
+            justify-content: flex-end;
+        }
+
+        .nav-links a.link {
+            color: var(--text-muted);
+            text-decoration: none;
+            font-size: 0.9rem;
+            font-weight: 400;
+            transition: color 0.2s;
+        }
+
+        .nav-links a.link:hover {
+            color: #fff;
+        }
+
+        /* Buttons */
+        .btn {
+            padding: 8px 18px;
+            border-radius: 30px;
+            text-decoration: none;
+            font-size: 0.9rem;
+            font-weight: 600;
+            transition: all 0.3s ease;
+            cursor: pointer;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            white-space: nowrap;
+        }
+
+        .btn-outline {
+            border: 1px solid rgba(255, 255, 255, 0.3);
+            color: white;
+            background: transparent;
+        }
+
+        .btn-outline:hover {
+            background: rgba(255, 255, 255, 0.1);
+            border-color: white;
+        }
+
+        .btn-primary {
+            background: var(--text-main);
+            color: black;
+            border: 1px solid var(--text-main);
+        }
+
+        .btn-primary:hover {
+            background: #e0e0e0;
+            border-color: #e0e0e0;
+            transform: scale(1.02);
+        }
+
+        .btn-accent {
+            background: linear-gradient(135deg, var(--primary), var(--accent));
+            color: white;
+            border: none;
+            box-shadow: 0 4px 15px rgba(0, 198, 255, 0.2);
+            padding: 8px 18px;
+        }
+
+        .btn-accent:hover {
+            box-shadow: 0 6px 20px rgba(0, 198, 255, 0.4);
+            transform: translateY(-2px);
+        }
+
+        /* Content Sections */
+        .content-container {
+            position: relative;
+            z-index: 10;
+        }
+
+        .scroll-section {
+            height: 120vh;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: flex-start;
+            padding: 0 10%;
+            opacity: 0;
+            transform: translateY(50px);
+            transition: opacity 1s cubic-bezier(0.16, 1, 0.3, 1), transform 1s cubic-bezier(0.16, 1, 0.3, 1);
+        }
+
+        .scroll-section.visible {
+            opacity: 1;
+            transform: translateY(0);
+        }
+
+        .section-center {
+            align-items: center;
+            text-align: center;
+        }
+
+        .section-right {
+            align-items: flex-end;
+            text-align: right;
+        }
+
+        .section-tag {
+            font-size: 0.9rem;
+            color: var(--accent);
+            text-transform: uppercase;
+            letter-spacing: 3px;
+            margin-bottom: 20px;
+            font-weight: 600;
+        }
+
+        .section-title {
+            font-size: 5rem;
+            font-weight: 700;
+            line-height: 1.05;
+            margin-bottom: 25px;
+            max-width: 900px;
+            letter-spacing: -2px;
+            background: linear-gradient(to right, #fff, #b5b5b5);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        .section-desc {
+            font-size: 1.4rem;
+            color: var(--text-muted);
+            max-width: 650px;
+            line-height: 1.6;
+            margin-bottom: 40px;
+            font-weight: 400;
+        }
+
+        .button-group {
+            display: flex;
+            gap: 15px;
+            flex-wrap: wrap;
+        }
+
+        /* Glassmorphism Info Cards */
+        .cards-container {
+            display: flex;
+            gap: 25px;
+            margin-top: 50px;
+            width: 100%;
+            max-width: 1100px;
+            flex-wrap: wrap;
+            justify-content: center;
+        }
+
+        .info-card {
+            background: rgba(25, 25, 25, 0.4);
+            border: 1px solid rgba(255, 255, 255, 0.08);
+            border-radius: 24px;
+            padding: 40px 30px;
+            flex: 1;
+            min-width: 250px;
+            backdrop-filter: blur(20px);
+            -webkit-backdrop-filter: blur(20px);
+            transition: all 0.4s ease;
+            text-align: left;
+        }
+
+        .info-card:hover {
+            transform: translateY(-10px);
+            background: rgba(35, 35, 35, 0.6);
+            border-color: rgba(255, 255, 255, 0.2);
+            box-shadow: 0 20px 40px rgba(0, 0, 0, 0.5);
+        }
+
+        .info-card .icon {
+            font-size: 2rem;
+            margin-bottom: 20px;
+            color: var(--accent);
+        }
+
+        .info-card h3 {
+            font-size: 1.4rem;
+            margin-bottom: 15px;
+            color: #fff;
+            letter-spacing: -0.5px;
+        }
+
+        .info-card p {
+            color: #a1a1a6;
+            line-height: 1.6;
+            font-size: 1rem;
+        }
+
+        /* Final call to action section */
+        .cta-section {
+            background: linear-gradient(180deg, transparent, #050505 20%, #000 100%);
+            min-height: 80vh;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            text-align: center;
+            padding: 100px 5%;
+            position: relative;
+            z-index: 10;
+        }
+
+        .cta-section .section-title {
+            font-size: 4rem;
+        }
+
+        .cta-box {
+            background: rgba(255, 255, 255, 0.03);
+            border: 1px solid rgba(255, 255, 255, 0.08);
+            border-radius: 30px;
+            padding: 60px 40px;
+            max-width: 800px;
+            margin-top: 40px;
+            backdrop-filter: blur(10px);
+        }
+
+        /* Footer */
+        footer {
+            position: relative;
+            z-index: 10;
+            background: #000;
+            padding: 40px 10%;
+            border-top: 1px solid rgba(255, 255, 255, 0.05);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            color: var(--text-muted);
+            font-size: 0.9rem;
+        }
+
+        .footer-links a {
+            color: var(--text-muted);
+            text-decoration: none;
+            margin-left: 20px;
+            transition: color 0.2s;
+        }
+
+        .footer-links a:hover {
+            color: #fff;
+        }
+
+        @media (max-width: 1200px) {
+            .section-title {
+                font-size: 4rem;
+            }
+
+            .cta-section .section-title {
+                font-size: 3.5rem;
+            }
+
+            .logo span.full-name {
+                display: none;
+            }
+
+            .nav-links {
+                gap: 15px;
+            }
+        }
+
+        @media (max-width: 992px) {
+            .section-title {
+                font-size: 3.2rem;
+            }
+
+            .section-desc {
+                font-size: 1.2rem;
+            }
+
+            .cta-section .section-title {
+                font-size: 2.8rem;
+            }
+
+            .nav-links {
+                gap: 10px;
+            }
+
+            .btn {
+                padding: 6px 12px;
+                font-size: 0.8rem;
+            }
+        }
+
+        @media (max-width: 768px) {
+            .nav-links a.link {
+                display: none;
+            }
+
+            .section-title {
+                font-size: 2.5rem;
+                max-width: 100%;
+            }
+
+            .section-desc {
+                font-size: 1.1rem;
+                text-align: center;
+            }
+
+            .scroll-section {
+                padding: 0 5%;
+                align-items: center;
+                text-align: center;
+                height: 100vh;
+            }
+
+            .section-right {
+                align-items: center;
+                text-align: center;
+            }
+
+            .button-group {
+                justify-content: center;
+            }
+
+            .info-card {
+                padding: 30px 20px;
+                min-width: 100%;
+                text-align: center;
+            }
+
+            .cards-container {
+                margin-top: 30px;
+                gap: 15px;
+            }
+
+            .cta-box {
+                padding: 40px 20px;
+                margin-top: 20px;
+            }
+
+            .cta-box h3 {
+                font-size: 1.6rem;
+            }
+
+            footer {
+                flex-direction: column;
+                gap: 20px;
+                text-align: center;
+            }
+
+            .footer-links {
+                display: flex;
+                flex-wrap: wrap;
+                justify-content: center;
+                gap: 15px;
+            }
+
+            .footer-links a {
+                margin-left: 0;
+            }
+        }
+
+        @media (max-width: 480px) {
+            .logo {
+                font-size: 1.3rem;
+            }
+
+            .btn {
+                padding: 8px 12px;
+                font-size: 0.75rem;
+                width: 100%;
+            }
+
+            .btn-large {
+                padding: 12px 20px !important;
+            }
+
+            .button-group {
+                width: 100%;
+                flex-direction: column;
+            }
+
+            .section-title {
+                font-size: 2rem;
+            }
+
+            .nav-links {
+                gap: 5px;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+    <!-- Navigation Bar with four auth buttons -->
+    <nav>
+        <a href="index.html" class="logo">
+            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+                <path
+                    d="M12 21.5C16.6944 21.5 20.5 17.6944 20.5 13C20.5 8.30558 13.5 2.5 12 2.5C10.5 2.5 3.5 8.30558 3.5 13C3.5 17.6944 7.30558 21.5 12 21.5Z"
+                    stroke="url(#paint0_linear)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" />
+                <defs>
+                    <linearGradient id="paint0_linear" x1="12" y1="2.5" x2="12" y2="21.5"
+                        gradientUnits="userSpaceOnUse">
+                        <stop stop-color="#00C6FF" />
+                        <stop offset="1" stop-color="#0071E3" />
+                    </linearGradient>
+                </defs>
+            </svg>
+            WOW <span class="full-name">(Water On Wheels)</span>
+        </a>
+        <div class="nav-links">
+            <a href="#about" class="link">About Us</a>
+            <a href="#services" class="link">Services</a>
+            <a href="#technology" class="link">Technology</a>
+            <!-- User authentication -->
+            <a href="login.html" class="btn btn-outline">User Login</a>
+            <a href="register.html" class="btn btn-primary">User Register</a>
+            <!-- Waterplant authentication -->
+            <a href="waterplant-login.html" class="btn btn-outline">Waterplant Login</a>
+            <a href="waterplant-register.html" class="btn btn-accent">Waterplant Register</a>
+        </div>
+    </nav>
+
+    <!-- Background Image Sequence -->
+    <div class="canvas-container">
+        <canvas id="hero-lightpass"></canvas>
+    </div>
+    <div class="canvas-overlay"></div>
+
+    <!-- Scroll Content -->
+    <div class="content-container">
+
+        <!-- Hero Section -->
+        <section class="scroll-section visible" id="home">
+            <div class="section-tag">Introducing WOW</div>
+            <h1 class="section-title">Water on Wheels: The future of delivery.</h1>
+            <p class="section-desc">Experience unparalleled purity and efficiency with transparent, lightning-fast water
+                distribution directly to your door.</p>
+            <div class="button-group">
+                <a href="waterplant-register.html" class="btn btn-accent btn-large"
+                    style="padding: 14px 30px; font-size: 1.1rem; border-radius: 40px;">Register Your Waterplant</a>
+                <a href="#about" class="btn btn-outline btn-large"
+                    style="padding: 14px 30px; font-size: 1.1rem; border-radius: 40px;">Discover how</a>
+            </div>
+        </section>
+
+        <!-- About Section -->
+        <section class="scroll-section section-right" id="about">
+            <div class="section-tag">About The Company</div>
+            <h2 class="section-title">Innovating every drop.</h2>
+            <p class="section-desc">We build intelligent infrastructure that connects waterplants, suppliers, and
+                consumers in real-time. Ensuring transparency and quality at every step of the journey.</p>
+
+            <div class="cards-container">
+                <div class="info-card">
+                    <div class="icon">💧</div>
+                    <h3>Purity Guaranteed</h3>
+                    <p>Advanced real-time metrics monitor PH levels and mineral compositions continually.</p>
+                </div>
+                <div class="info-card">
+                    <div class="icon">⚡</div>
+                    <h3>Fast Delivery</h3>
+                    <p>Optimized routing AI ensures fresh water reaches you faster than ever before.</p>
+                </div>
+            </div>
+        </section>
+
+        <!-- Services Section -->
+        <section class="scroll-section section-center" id="services">
+            <div class="section-tag">Our Ecosystem</div>
+            <h2 class="section-title">Connected. Secure. Scalable.</h2>
+            <p class="section-desc">Whether you are a local distributor or a massive waterplant, our platform gives you
+                the tools to thrive in a digital-first economy.</p>
+
+            <div class="cards-container">
+                <div class="info-card">
+                    <div class="icon">📊</div>
+                    <h3>Analytics Dashboard</h3>
+                    <p>Track your real-time sales, water levels, and fleet distribution on a single pane of glass.</p>
+                </div>
+                <div class="info-card">
+                    <div class="icon">🏢</div>
+                    <h3>Waterplant Network</h3>
+                    <p>Join a verified network of providers. Grow your local reach effortlessly via our consumer app.
+                    </p>
+                </div>
+                <div class="info-card">
+                    <div class="icon">🔒</div>
+                    <h3>Secure Orders</h3>
+                    <p>End-to-end encrypted order processing and seamless digital payment integration.</p>
+                </div>
+            </div>
+        </section>
+
+    </div>
+
+    <!-- Final CTA Section -->
+    <div class="cta-section" id="register">
+        <h2 class="section-title">Ready to dive in?</h2>
+        <p class="section-desc">Join thousands of verified vendors already modernizing their supply chain on our
+            platform.</p>
+
+        <div class="cta-box">
+            <h3 style="font-size: 2rem; margin-bottom: 20px;">Partner With Us Today</h3>
+            <p style="color: var(--text-muted); margin-bottom: 30px; font-size: 1.1rem;">Register your organization's
+                waterplant to get access to predictive analytics, enterprise distribution tools, and a larger customer
+                base.</p>
+            <div class="button-group" style="justify-content: center;">
+                <a href="waterplant-register.html" class="btn btn-accent"
+                    style="padding: 16px 40px; font-size: 1.1rem; border-radius: 40px;">Waterplant Registration</a>
+                <a href="login.html" class="btn btn-primary"
+                    style="padding: 16px 40px; font-size: 1.1rem; border-radius: 40px;">Vendor Login</a>
+            </div>
+        </div>
+    </div>
+
+    <!-- Footer -->
+    <footer>
+        <div class="copyright">
+            &copy; 2026 Water On Wheels (WOW). All rights reserved.
+        </div>
+        <div class="footer-links">
+            <a href="#">Privacy Policy</a>
+            <a href="#">Terms of Service</a>
+            <a href="#">Contact Us</a>
+        </div>
+    </footer>
+
+    <script>
+        // --------- ANIMATION LOGIC (unchanged, fully functional) ---------
+        const canvas = document.getElementById('hero-lightpass');
+        const context = canvas.getContext('2d');
+
+        const frameCount = 192;
+        const currentFrame = index => `./img/${index.toString().padStart(5, '0')}.jpg`;
+
+        const images = [];
+        const preloadImages = () => {
+            for (let i = 1; i <= frameCount; i++) {
+                const imgObj = new Image();
+                imgObj.src = currentFrame(i);
+                images[i] = imgObj;
+            }
+        };
+        preloadImages();
+
+        let currentFrameIndex = 1;
+
+        const drawImage = (image) => {
+            if (!image || !image.complete) return;
+            context.clearRect(0, 0, canvas.width, canvas.height);
+            const hRatio = canvas.width / image.width;
+            const vRatio = canvas.height / image.height;
+            const ratio = Math.max(hRatio, vRatio);
+            const renderWidth = image.width * ratio;
+            const renderHeight = image.height * ratio;
+            const centerShiftX = (canvas.width - renderWidth) / 2;
+            const centerShiftY = (canvas.height - renderHeight) / 2;
+            context.drawImage(
+                image,
+                0, 0, image.width, image.height,
+                centerShiftX, centerShiftY, renderWidth, renderHeight
+            );
+        };
+
+        const resizeCanvas = () => {
+            canvas.width = window.innerWidth;
+            canvas.height = window.innerHeight;
+            drawImage(images[currentFrameIndex]);
+        };
+
+        window.addEventListener('resize', resizeCanvas);
+        resizeCanvas();
+
+        window.addEventListener('scroll', () => {
+            const scrollTop = window.scrollY || document.documentElement.scrollTop;
+            const maxScrollTop = document.documentElement.scrollHeight - window.innerHeight;
+            if (maxScrollTop <= 0) return;
+            const scrollFraction = scrollTop / maxScrollTop;
+            let frameIndex = Math.floor(scrollFraction * frameCount);
+            frameIndex = Math.min(frameCount - 1, frameIndex);
+            const targetFrame = frameIndex + 1;
+            if (targetFrame !== currentFrameIndex) {
+                currentFrameIndex = targetFrame;
+                requestAnimationFrame(() => drawImage(images[targetFrame]));
+            }
+        });
+
+        // --------- INTERSECTION OBSERVER FOR TEXT ANIMATIONS ---------
+        const sections = document.querySelectorAll('.scroll-section');
+        const observerOptions = { root: null, rootMargin: '0px', threshold: 0.25 };
+        const observer = new IntersectionObserver((entries) => {
+            entries.forEach(entry => {
+                if (entry.isIntersecting) {
+                    entry.target.classList.add('visible');
+                }
+            });
+        }, observerOptions);
+        sections.forEach(section => observer.observe(section));
+    </script>
+</body>
+
+</html>

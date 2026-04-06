@@ -1,0 +1,405 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Profile Settings - WOW</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600;700&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --primary: #0071e3;
+            --accent: #00c6ff;
+            --text-main: #f5f5f7;
+            --text-muted: #a1a1a6;
+            --bg-color: #000000;
+            --nav-bg: rgba(0, 0, 0, 0.6);
+            --card-bg: rgba(25, 25, 25, 0.6);
+            --border-color: rgba(255, 255, 255, 0.1);
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: 'Inter', sans-serif;
+        }
+
+        body {
+            background-color: var(--bg-color);
+            color: var(--text-main);
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .ambient-glow {
+            position: fixed;
+            top: 20%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            width: 80vw;
+            height: 80vw;
+            max-width: 800px;
+            max-height: 800px;
+            background: radial-gradient(circle, rgba(0, 198, 255, 0.1) 0%, transparent 60%);
+            pointer-events: none;
+            z-index: 0;
+        }
+
+        nav {
+            position: fixed;
+            top: 0;
+            width: 100%;
+            height: 70px;
+            background: var(--nav-bg);
+            backdrop-filter: blur(16px);
+            -webkit-backdrop-filter: blur(16px);
+            border-bottom: 1px solid var(--border-color);
+            z-index: 100;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 0 5%;
+        }
+
+        .logo {
+            font-size: 1.5rem;
+            font-weight: 700;
+            color: #fff;
+            text-decoration: none;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .btn-back {
+            padding: 8px 16px;
+            border-radius: 20px;
+            font-size: 0.9rem;
+            cursor: pointer;
+            text-decoration: none;
+            font-weight: 600;
+            background: rgba(255,255,255,0.1);
+            color: white;
+            border: 1px solid var(--border-color);
+            transition: all 0.2s;
+        }
+
+        .btn-back:hover {
+            background: rgba(255,255,255,0.2);
+        }
+
+        .dashboard-container {
+            flex: 1;
+            padding: 120px 5% 60px;
+            z-index: 10;
+            max-width: 800px;
+            margin: 0 auto;
+            width: 100%;
+        }
+
+        .auth-card {
+            background: var(--card-bg);
+            border: 1px solid var(--border-color);
+            border-radius: 24px;
+            padding: 40px;
+            backdrop-filter: blur(20px);
+            -webkit-backdrop-filter: blur(20px);
+            box-shadow: 0 20px 40px rgba(0,0,0,0.5);
+            animation: fadeUp 0.6s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+        }
+
+        @keyframes fadeUp {
+            from { opacity: 0; transform: translateY(20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .auth-header {
+            margin-bottom: 30px;
+        }
+
+        .auth-header h1 {
+            font-size: 2rem;
+            font-weight: 700;
+            margin-bottom: 8px;
+            color: #00c6ff;
+            letter-spacing: -0.5px;
+        }
+
+        .auth-header p {
+            color: var(--text-muted);
+            font-size: 0.95rem;
+        }
+
+        .form-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 20px;
+        }
+
+        .form-group {
+            margin-bottom: 20px;
+        }
+
+        .full-width {
+            grid-column: 1 / -1;
+        }
+
+        .form-group label {
+            display: block;
+            margin-bottom: 8px;
+            font-size: 0.85rem;
+            font-weight: 600;
+            color: var(--text-muted);
+            text-transform: uppercase;
+        }
+
+        .form-control {
+            width: 100%;
+            padding: 14px 16px;
+            background: rgba(0, 0, 0, 0.3);
+            border: 1px solid rgba(255, 255, 255, 0.15);
+            border-radius: 12px;
+            color: #fff;
+            font-size: 1rem;
+            transition: all 0.3s;
+            outline: none;
+        }
+
+        .form-control:focus {
+            border-color: var(--accent);
+            background: rgba(0, 0, 0, 0.5);
+        }
+
+        .form-control[readonly] {
+            background: rgba(255,255,255,0.05);
+            color: #888;
+            cursor: not-allowed;
+            border-color: transparent;
+        }
+
+        .btn-submit {
+            width: 100%;
+            padding: 16px;
+            border-radius: 12px;
+            background: linear-gradient(135deg, var(--primary), var(--accent));
+            color: white;
+            border: none;
+            font-size: 1rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: transform 0.2s, box-shadow 0.2s;
+            margin-top: 10px;
+        }
+
+        .btn-submit:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 20px rgba(0, 198, 255, 0.4);
+        }
+
+        .loader {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            height: 30vh;
+            font-size: 1.2rem;
+            color: var(--accent);
+        }
+
+        #form-wrapper { display: none; }
+
+        @media (max-width: 768px) {
+            nav { height: 60px; padding: 0 3%; }
+            .logo { font-size: 1.2rem; }
+            .dashboard-container { padding: 90px 3% 30px; }
+            .auth-card { padding: 30px 25px; border-radius: 18px; }
+            .auth-header h1 { font-size: 1.6rem; }
+            .form-grid { grid-template-columns: 1fr; gap: 0; }
+            .btn-back { padding: 6px 12px; font-size: 0.8rem; }
+        }
+
+        @media (max-width: 480px) {
+            .auth-card { padding: 25px 18px; border-radius: 14px; }
+            .auth-header h1 { font-size: 1.4rem; }
+            .auth-header p { font-size: 0.85rem; }
+            .form-control { padding: 12px 14px; font-size: 0.95rem; }
+            .btn-submit { padding: 14px; font-size: 0.95rem; }
+        }
+    </style>
+</head>
+<body>
+    <div class="ambient-glow"></div>
+    
+    <nav>
+        <a href="#" class="logo">Account Settings</a>
+        <a href="#" id="back-btn" class="btn-back">← Back to Dashboard</a>
+    </nav>
+
+    <div class="dashboard-container">
+        
+        <div class="loader" id="loader">Retrieving secure profile...</div>
+
+        <div class="auth-card" id="form-wrapper">
+            <div class="auth-header">
+                <h1>Edit Information</h1>
+                <p>Update your personal details and contact info below.</p>
+            </div>
+
+            <div id="form-msg" style="display: none; padding: 12px; border-radius: 8px; margin-bottom: 20px; font-size: 0.9rem; text-align: center;"></div>
+
+            <form id="profile-form">
+                <!-- Dynamic form fields will be injected here -->
+                <div class="form-grid" id="dynamic-fields"></div>
+                
+                <button type="submit" class="btn-submit" id="submit-btn" style="grid-column: 1 / -1;">Save Changes</button>
+            </form>
+        </div>
+    </div>
+
+    <!-- Firebase SDKs -->
+    <script src="https://www.gstatic.com/firebasejs/8.10.1/firebase-app.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/8.10.1/firebase-auth.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/8.10.1/firebase-firestore.js"></script>
+    
+    <script src="firebase-config.js"></script>
+    <script>
+        document.addEventListener('DOMContentLoaded', () => {
+            let currentUserRole = 'customer';
+            let currentUid = null;
+
+            const msgDiv = document.getElementById('form-msg');
+            const showMessage = (msg, isError = false) => {
+                msgDiv.style.display = 'block';
+                msgDiv.textContent = msg;
+                msgDiv.style.backgroundColor = isError ? 'rgba(255, 60, 60, 0.2)' : 'rgba(60, 255, 100, 0.2)';
+                msgDiv.style.color = isError ? '#ff8e8e' : '#a2ffb3';
+                msgDiv.style.border = `1px solid ${isError ? '#ff3c3c' : '#3cff64'}`;
+            };
+
+            window.wowAuth.onAuthStateChanged(async (user) => {
+                if (user) {
+                    currentUid = user.uid;
+                    try {
+                        const userDoc = await window.wowDB.collection('users').doc(user.uid).get();
+                        
+                        if (userDoc.exists) {
+                            const userData = userDoc.data();
+                            currentUserRole = userData.role || 'customer';
+                            
+                            // Set Back Button behavior
+                            const backBtn = document.getElementById('back-btn');
+                            backBtn.href = currentUserRole === 'waterplant' ? 'waterplantdashboard.html' : 'userdashboard.html';
+
+                            // Generate Form Layout depending on role
+                            const dynamicFields = document.getElementById('dynamic-fields');
+                            
+                            if (currentUserRole === 'waterplant') {
+                                // Vendor Profile Form
+                                const facilityDoc = await window.wowDB.collection('waterplants').doc(user.uid).get();
+                                const facData = facilityDoc.exists ? facilityDoc.data() : userData;
+
+                                dynamicFields.innerHTML = `
+                                    <div class="form-group full-width">
+                                        <label>Account Login Email</label>
+                                        <input type="email" value="${user.email}" class="form-control" readonly title="Email cannot be changed directly here.">
+                                    </div>
+                                    <div class="form-group full-width">
+                                        <label>Owner / Manager Name</label>
+                                        <input type="text" id="prof-name" value="${facData.ownerName || userData.name || ''}" class="form-control" required>
+                                    </div>
+                                    <div class="form-group">
+                                        <label>Contact Number 1</label>
+                                        <input type="tel" id="prof-phone1" value="${facData.phone1 || ''}" class="form-control" required>
+                                    </div>
+                                    <div class="form-group">
+                                        <label>Contact Number 2</label>
+                                        <input type="tel" id="prof-phone2" value="${facData.phone2 || ''}" class="form-control">
+                                    </div>
+                                `;
+                            } else {
+                                // Standard Customer Profile Form
+                                dynamicFields.innerHTML = `
+                                    <div class="form-group full-width">
+                                        <label>Account Login Email</label>
+                                        <input type="email" value="${user.email}" class="form-control" readonly title="Email cannot be changed directly here.">
+                                    </div>
+                                    <div class="form-group full-width">
+                                        <label>Full Name</label>
+                                        <input type="text" id="prof-name" value="${userData.name || ''}" class="form-control" required>
+                                    </div>
+                                    <div class="form-group">
+                                        <label>Mobile Number</label>
+                                        <input type="tel" id="prof-phone1" value="${userData.mobileno || ''}" class="form-control" required>
+                                    </div>
+                                    <div class="form-group">
+                                        <label>Pincode</label>
+                                        <input type="text" id="prof-pincode" value="${userData.pincode || ''}" class="form-control" required>
+                                    </div>
+                                `;
+                            }
+
+                            document.getElementById('loader').style.display = 'none';
+                            document.getElementById('form-wrapper').style.display = 'block';
+
+                        } else {
+                            // Rare edge case: user auth exists but no DB doc. Kick out.
+                            window.wowAuth.signOut();
+                        }
+                    } catch (err) {
+                        console.error("Data load failure:", err);
+                        alert("Could not load secure profile.");
+                    }
+                } else {
+                    window.location.href = 'login.html';
+                }
+            });
+
+            // Handle Update
+            document.getElementById('profile-form').addEventListener('submit', async (e) => {
+                e.preventDefault();
+                
+                const submitBtn = document.getElementById('submit-btn');
+                submitBtn.textContent = 'Saving Changes...';
+                submitBtn.disabled = true;
+
+                try {
+                    const newName = document.getElementById('prof-name').value.trim();
+                    const newPhone1 = document.getElementById('prof-phone1').value.trim();
+                    
+                    if (currentUserRole === 'waterplant') {
+                        const newPhone2 = document.getElementById('prof-phone2').value.trim();
+                        
+                        // Update both collections for sync
+                        await window.wowDB.collection('users').doc(currentUid).update({
+                            name: newName
+                        });
+                        await window.wowDB.collection('waterplants').doc(currentUid).update({
+                            ownerName: newName,
+                            phone1: newPhone1,
+                            phone2: newPhone2
+                        });
+                    } else {
+                        const newPincode = document.getElementById('prof-pincode').value.trim();
+                        // Update Customer scope
+                        await window.wowDB.collection('users').doc(currentUid).update({
+                            name: newName,
+                            mobileno: newPhone1,
+                            pincode: newPincode
+                        });
+                    }
+
+                    showMessage('Profile updated successfully!');
+                    
+                } catch (error) {
+                    let errStr = error.message;
+                    if(errStr.includes("permissions")) errStr = "Update blocked by Security Rules.";
+                    showMessage(errStr, true);
+                } finally {
+                    submitBtn.textContent = 'Save Changes';
+                    submitBtn.disabled = false;
+                }
+            });
+        });
+    </script>
+</body>
+</html>

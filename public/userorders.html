@@ -1,0 +1,275 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>My Orders - WOW</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600;700&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --primary: #0071e3;
+            --accent: #00c6ff;
+            --text-main: #f5f5f7;
+            --text-muted: #a1a1a6;
+            --bg-color: #000000;
+            --nav-bg: rgba(0, 0, 0, 0.6);
+            --card-bg: rgba(25, 25, 25, 0.6);
+            --border-color: rgba(255, 255, 255, 0.1);
+            --success: #3cff64;
+            --warning: #ffab00;
+            --danger: #ff5252;
+        }
+
+        * { margin: 0; padding: 0; box-sizing: border-box; font-family: 'Inter', sans-serif; }
+
+        body {
+            background-color: var(--bg-color); color: var(--text-main);
+            min-height: 100vh; display: flex; flex-direction: column; overflow-x: hidden;
+        }
+
+        .ambient-glow {
+            position: fixed; top: 0; left: 0; width: 100vw; height: 100vh;
+            background: radial-gradient(circle at top left, rgba(0, 198, 255, 0.1) 0%, transparent 60%);
+            pointer-events: none; z-index: 0;
+        }
+
+        nav {
+            position: fixed; top: 0; width: 100%; height: 75px;
+            background: var(--nav-bg); backdrop-filter: saturate(180%) blur(20px); -webkit-backdrop-filter: saturate(180%) blur(20px);
+            border-bottom: 1px solid var(--border-color); z-index: 100;
+            display: flex; justify-content: space-between; align-items: center; padding: 0 5%;
+        }
+
+        .logo {
+            font-size: 1.5rem; font-weight: 700; letter-spacing: -0.5px;
+            background: linear-gradient(90deg, #fff, var(--accent)); -webkit-background-clip: text; background-clip: text; -webkit-text-fill-color: transparent;
+            text-decoration: none; display: flex; align-items: center; gap: 8px;
+        }
+
+        .nav-right { display: flex; gap: 15px; align-items: center; }
+
+        .btn-nav {
+            padding: 8px 16px; border-radius: 20px; font-size: 0.9rem; cursor: pointer; transition: all 0.2s; text-decoration: none; font-weight: 600; text-align: center;
+        }
+
+        .btn-back { background: rgba(255,255,255,0.1); color: white; border: 1px solid var(--border-color); }
+        .btn-back:hover { background: rgba(255,255,255,0.2); }
+
+        .dashboard-container {
+            flex: 1; padding: 120px 5% 60px; z-index: 10; max-width: 1000px; margin: 0 auto; width: 100%;
+        }
+
+        .page-header { margin-bottom: 30px; animation: fadeUp 0.6s cubic-bezier(0.16, 1, 0.3, 1); }
+        .page-header h1 { font-size: 2.2rem; margin-bottom: 5px; letter-spacing: -1px; }
+        .page-header p { color: var(--text-muted); font-size: 1.05rem; }
+
+        /* Order Filter Tabs */
+        .tabs {
+            display: flex; gap: 10px; margin-bottom: 25px; animation: fadeUp 0.7s cubic-bezier(0.16, 1, 0.3, 1);
+        }
+        .tab-btn {
+            background: rgba(255,255,255,0.05); border: 1px solid var(--border-color); color: var(--text-muted);
+            padding: 10px 20px; border-radius: 12px; font-weight: 600; cursor: pointer; transition: all 0.2s;
+        }
+        .tab-btn.active { background: rgba(0, 198, 255, 0.15); border-color: rgba(0, 198, 255, 0.3); color: #fff; }
+
+        /* Order Lists */
+        .order-list { display: none; animation: fadeIn 0.4s ease; flex-direction: column; gap: 15px; }
+        .order-list.active { display: flex; }
+
+        .order-card {
+            background: linear-gradient(145deg, rgba(20,20,25,0.8), rgba(10,10,15,0.8));
+            border: 1px solid var(--border-color); border-radius: 16px; padding: 25px;
+            backdrop-filter: blur(20px); -webkit-backdrop-filter: blur(20px);
+            display: flex; justify-content: space-between; align-items: center; transition: transform 0.3s;
+        }
+        .order-card:hover { transform: translateY(-3px); border-color: rgba(0,198,255,0.3); }
+
+        .oc-left { flex: 1; }
+        .oc-right { text-align: right; min-width: 150px; }
+
+        .oc-id { font-family: monospace; color: var(--accent); font-size: 0.9rem; margin-bottom: 5px; letter-spacing: 0.5px; }
+        .oc-title { font-size: 1.25rem; font-weight: 700; color: #fff; margin-bottom: 12px; }
+        
+        .oc-items {
+            display: inline-block; background: rgba(0,0,0,0.5); padding: 10px 15px; border-radius: 10px; border: 1px solid rgba(255,255,255,0.05); font-size: 0.9rem; color: #ddd;
+        }
+        
+        .oc-amt { font-size: 1.6rem; font-weight: 700; color: #fff; margin-bottom: 10px; }
+        .oc-date { font-size: 0.85rem; color: var(--text-muted); margin-top: 8px; }
+
+        /* Status Badges */
+        .badge { display: inline-block; padding: 6px 12px; border-radius: 15px; font-size: 0.75rem; font-weight: 600; text-transform: uppercase; letter-spacing: 0.5px; }
+        .b-pending { background: rgba(255, 171, 0, 0.1); color: var(--warning); border: 1px solid rgba(255, 171, 0, 0.3); }
+        .b-accepted { background: rgba(0, 198, 255, 0.1); color: var(--accent); border: 1px solid rgba(0, 198, 255, 0.3); }
+        .b-delivered { background: rgba(60, 255, 100, 0.1); color: var(--success); border: 1px solid rgba(60, 255, 100, 0.3); }
+        .b-cancelled { background: rgba(255, 82, 82, 0.1); color: var(--danger); border: 1px solid rgba(255, 82, 82, 0.3); }
+
+        /* Helpers */
+        .empty-state { text-align: center; padding: 50px 20px; color: var(--text-muted); background: rgba(255,255,255,0.02); border-radius: 16px; border: 1px dashed var(--border-color); }
+        .loader { display: flex; justify-content: center; align-items: center; height: 40vh; font-size: 1.1rem; color: var(--accent); }
+
+        @keyframes fadeUp { from { opacity: 0; transform: translateY(20px); } to { opacity: 1; transform: translateY(0); } }
+        @keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
+
+        @media(max-width: 768px) {
+            nav { height: 60px; padding: 0 3%; }
+            .logo { font-size: 1.2rem; }
+            .dashboard-container { padding: 85px 3% 30px; }
+            .page-header h1 { font-size: 1.6rem; }
+            .page-header p { font-size: 0.9rem; }
+            .order-card { flex-direction: column; align-items: flex-start; gap: 20px; padding: 20px; }
+            .oc-right { text-align: left; width: 100%; border-top: 1px dashed rgba(255,255,255,0.1); padding-top: 15px; display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 10px; }
+            .oc-amt { margin-bottom: 0; font-size: 1.4rem; }
+            .oc-title { font-size: 1.1rem; }
+            .btn-nav { padding: 6px 12px; font-size: 0.8rem; }
+        }
+
+        @media(max-width: 480px) {
+            .page-header h1 { font-size: 1.3rem; }
+            .tabs { flex-direction: column; gap: 8px; }
+            .tab-btn { text-align: center; }
+            .oc-id { font-size: 0.8rem; }
+            .oc-items { font-size: 0.8rem; padding: 8px 12px; }
+            .oc-amt { font-size: 1.2rem; }
+            .oc-right { flex-direction: column; align-items: flex-start; }
+        }
+    </style>
+</head>
+<body>
+    <div class="ambient-glow"></div>
+    
+    <nav>
+        <a href="userdashboard.html" class="logo">
+            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+                <path d="M10 19L3 12M3 12L10 5M3 12H21" stroke="url(#paint0_linear)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+                <defs><linearGradient id="paint0_linear" x1="3" y1="5" x2="21" y2="19" gradientUnits="userSpaceOnUse"><stop stop-color="#00C6FF"/><stop offset="1" stop-color="#0071E3"/></linearGradient></defs>
+            </svg>
+            Back to Dashboard
+        </a>
+        <div class="nav-right">
+            <a href="userdashboard.html" class="btn-nav btn-back">Explore Facilities</a>
+        </div>
+    </nav>
+
+    <div class="dashboard-container">
+        
+        <div class="loader" id="loader">Retrieving your order history...</div>
+
+        <div id="content-wrapper" style="display: none;">
+            <div class="page-header">
+                <h1>My Deliveries</h1>
+                <p>Track your live water deliveries and view your purchase history.</p>
+            </div>
+
+            <div class="tabs">
+                <button class="tab-btn active" onclick="switchTab('active')" id="btn-tab-active">Live Deliveries</button>
+                <button class="tab-btn" onclick="switchTab('history')" id="btn-tab-history">Order History</button>
+            </div>
+
+            <!-- Active List -->
+            <div class="order-list active" id="list-active">
+                <!-- Dynamically populated -->
+            </div>
+
+            <!-- History List -->
+            <div class="order-list" id="list-history">
+                <!-- Dynamically populated -->
+            </div>
+
+        </div>
+    </div>
+
+    <script src="https://www.gstatic.com/firebasejs/8.10.1/firebase-app.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/8.10.1/firebase-auth.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/8.10.1/firebase-firestore.js"></script>
+    <script src="firebase-config.js"></script>
+    
+    <script>
+        function switchTab(tabId) {
+            document.querySelectorAll('.order-list').forEach(el => el.classList.remove('active'));
+            document.querySelectorAll('.tab-btn').forEach(el => el.classList.remove('active'));
+            document.getElementById('list-' + tabId).classList.add('active');
+            document.getElementById('btn-tab-' + tabId).classList.add('active');
+        }
+
+        document.addEventListener('DOMContentLoaded', () => {
+            window.wowAuth.onAuthStateChanged((user) => {
+                if (user) {
+                    fetchUserOrders(user.uid);
+                } else {
+                    window.location.href = 'login.html';
+                }
+            });
+        });
+
+        function fetchUserOrders(userId) {
+            window.wowDB.collection('orders')
+                .where('userId', '==', userId)
+                .onSnapshot((snapshot) => {
+                    document.getElementById('loader').style.display = 'none';
+                    document.getElementById('content-wrapper').style.display = 'block';
+
+                    let activeHtml = '';
+                    let historyHtml = '';
+
+                    const docs = snapshot.docs.map(doc => ({ id: doc.id, ...doc.data() }));
+                    
+                    // Sort by timestamp desc
+                    docs.sort((a, b) => {
+                        const tA = a.orderDate ? a.orderDate.toMillis() : 0;
+                        const tB = b.orderDate ? b.orderDate.toMillis() : 0;
+                        return tB - tA;
+                    });
+
+                    docs.forEach(order => {
+                        let itemStr = [];
+                        if(order.quantities?.can25) itemStr.push(`${order.quantities.can25}x 25L Cans`);
+                        if(order.quantities?.monthly) itemStr.push(`${order.quantities.monthly}x Monthly Packs`);
+                        if(order.quantities?.yearly) itemStr.push(`${order.quantities.yearly}x Yearly Agreements`);
+                        if(order.quantities?.events) itemStr.push(`${order.quantities.events}x Bulk Event Logs`);
+                        
+                        const qtyText = itemStr.join(' &bull; ');
+                        const shortId = order.id.substring(0, 8).toUpperCase();
+                        const dt = order.orderDate ? new Date(order.orderDate.toDate()).toLocaleString() : 'Processing';
+                        
+                        let badgeClass = 'b-pending';
+                        if(order.status === 'accepted') badgeClass = 'b-accepted';
+                        if(order.status === 'delivered') badgeClass = 'b-delivered';
+                        if(order.status === 'rejected' || order.status === 'cancelled') badgeClass = 'b-cancelled';
+
+                        const cardHtml = `
+                            <div class="order-card">
+                                <div class="oc-left">
+                                    <div class="oc-id">ORDER #${shortId}</div>
+                                    <div class="oc-title">${order.plantName}</div>
+                                    <div class="oc-items">${qtyText || 'No items listed'}</div>
+                                    <div class="oc-date">${dt}</div>
+                                </div>
+                                <div class="oc-right">
+                                    <div class="oc-amt">₹${order.totalAmount}</div>
+                                    <div style="margin-bottom:8px; font-size:0.85rem; color:var(--text-muted);">
+                                        Verify OTP: <strong style="color:var(--accent); font-family:monospace; font-size:1.1rem; letter-spacing:2px; background:rgba(0,198,255,0.1); padding:3px 8px; border-radius:6px;">${order.deliveryOTP || '------'}</strong>
+                                    </div>
+                                    <span class="badge ${badgeClass}">${order.status.toUpperCase()}</span>
+                                </div>
+                            </div>
+                        `;
+
+                        if (order.status === 'pending' || order.status === 'accepted') {
+                            activeHtml += cardHtml;
+                        } else {
+                            historyHtml += cardHtml;
+                        }
+                    });
+
+                    document.getElementById('list-active').innerHTML = activeHtml || '<div class="empty-state"><h3>No active deliveries</h3><p>You currently do not have any water orders en route.</p></div>';
+                    document.getElementById('list-history').innerHTML = historyHtml || '<div class="empty-state"><h3>No order history</h3><p>Your past deliveries will automatically appear here securely.</p></div>';
+                }, (error) => {
+                    console.error("Orders listener error:", error);
+                    alert("Could not pull your order history. Check your connection.");
+                });
+        }
+    </script>
+</body>
+</html>

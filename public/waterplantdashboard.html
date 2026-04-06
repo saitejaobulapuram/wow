@@ -1,0 +1,756 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Vendor Operations - WOW</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --primary: #0071e3;
+            --accent: #00c6ff;
+            --text-main: #f5f5f7;
+            --text-muted: #a1a1a6;
+            --bg-color: #000000;
+            --nav-bg: rgba(0, 0, 0, 0.7);
+            --card-bg: rgba(25, 25, 25, 0.5);
+            --border-color: rgba(255, 255, 255, 0.08);
+            --danger: #ff3c3c;
+            --success: #3cff64;
+            --warning: #ffab00;
+        }
+
+        * { margin: 0; padding: 0; box-sizing: border-box; font-family: 'Inter', sans-serif; }
+
+        body {
+            background-color: var(--bg-color); color: var(--text-main);
+            min-height: 100vh; display: flex; flex-direction: column; overflow-x: hidden;
+        }
+
+        /* Ambient Glow */
+        .ambient-glow {
+            position: fixed; top: 0; left: 0; width: 100vw; height: 100vh;
+            background: radial-gradient(circle at top left, rgba(0, 198, 255, 0.1) 0%, transparent 60%);
+            pointer-events: none; z-index: 0;
+        }
+
+        /* Nav */
+        nav {
+            position: fixed; top: 0; width: 100%; height: 75px;
+            background: var(--nav-bg); backdrop-filter: saturate(180%) blur(20px); -webkit-backdrop-filter: saturate(180%) blur(20px);
+            border-bottom: 1px solid var(--border-color); z-index: 100;
+            display: flex; justify-content: space-between; align-items: center; padding: 0 4%;
+        }
+
+        .logo {
+            font-size: 1.4rem; font-weight: 700; letter-spacing: -0.5px;
+            background: linear-gradient(90deg, #fff, var(--accent)); -webkit-background-clip: text; background-clip: text; -webkit-text-fill-color: transparent;
+            text-decoration: none; display: flex; align-items: center; gap: 10px;
+        }
+        
+        .logo-badge {
+            background: rgba(0,198,255,0.1); padding: 4px 8px; border-radius: 6px; font-size: 0.7rem; color: var(--accent); border: 1px solid rgba(0,198,255,0.2);
+        }
+
+        .nav-right { display: flex; gap: 15px; align-items: center; }
+
+        .btn-profile, .btn-logout {
+            padding: 8px 18px; border-radius: 20px; font-size: 0.9rem; font-weight: 500; cursor: pointer; transition: all 0.2s; text-decoration: none;
+        }
+        .btn-profile { background: rgba(0, 198, 255, 0.1); color: #00c6ff; border: 1px dashed rgba(0,198,255,0.3); }
+        .btn-profile:hover { background: rgba(0, 198, 255, 0.2); }
+        .btn-logout { background: rgba(255,255,255,0.05); color: white; border: 1px solid var(--border-color); }
+        .btn-logout:hover { background: rgba(255,255,255,0.15); }
+
+        /* Dashboard Container */
+        .dashboard-container {
+            flex: 1; padding: 110px 4% 60px; z-index: 10; max-width: 1400px; margin: 0 auto; width: 100%;
+        }
+
+        .welcome-header { margin-bottom: 30px; animation: fadeUp 0.6s cubic-bezier(0.16, 1, 0.3, 1); }
+        .welcome-header h1 { font-size: 2.2rem; letter-spacing: -1px; margin-bottom: 8px; }
+        .welcome-header p { color: var(--text-muted); font-size: 1.05rem; }
+
+        .status-banner {
+            background: rgba(255, 171, 0, 0.1); border: 1px solid rgba(255, 171, 0, 0.3); color: var(--warning);
+            padding: 15px 20px; border-radius: 12px; margin-bottom: 30px; font-weight: 500;
+            display: flex; align-items: center; gap: 10px; animation: fadeUp 0.7s cubic-bezier(0.16, 1, 0.3, 1);
+        }
+        .status-banner.approved { background: rgba(60, 255, 100, 0.1); border-color: rgba(60, 255, 100, 0.3); color: var(--success); }
+        .status-banner.rejected { background: rgba(255, 60, 60, 0.1); border-color: rgba(255, 60, 60, 0.3); color: var(--danger); }
+
+        /* Lock Overlay */
+        #vendor-features { display: none; width: 100%; animation: fadeIn 0.8s ease; }
+
+        /* Sections Grid */
+        .dashboard-grid {
+            display: grid; grid-template-columns: 300px 1fr; gap: 25px; align-items: start;
+        }
+
+        @media (max-width: 992px) {
+            .dashboard-grid { grid-template-columns: 1fr; }
+        }
+
+        /* Sidebar / Pricing Box */
+        .side-panel {
+            background: var(--card-bg); border: 1px solid var(--border-color); border-radius: 20px;
+            padding: 25px; backdrop-filter: blur(20px); -webkit-backdrop-filter: blur(20px);
+        }
+
+        .panel-title { font-size: 1.1rem; font-weight: 600; color: #fff; margin-bottom: 20px; border-bottom: 1px solid var(--border-color); padding-bottom: 15px; }
+
+        .price-group { margin-bottom: 15px; }
+        .price-group label { display: block; font-size: 0.85rem; color: var(--text-muted); margin-bottom: 5px; text-transform: uppercase; letter-spacing: 0.5px; }
+        .price-input-wrapper { position: relative; }
+        .price-input-wrapper span { position: absolute; left: 15px; top: 12px; color: #888; font-weight: 500; }
+        .price-input {
+            width: 100%; padding: 12px 15px 12px 30px; background: rgba(0,0,0,0.3); border: 1px solid rgba(255,255,255,0.1);
+            border-radius: 10px; color: #fff; font-size: 1rem; transition: border-color 0.3s;
+        }
+        .price-input:focus { border-color: var(--accent); outline: none; }
+        
+        .btn-save-price {
+            width: 100%; padding: 12px; background: rgba(0, 198, 255, 0.1); color: var(--accent);
+            border: 1px solid rgba(0, 198, 255, 0.3); border-radius: 10px; font-weight: 600; cursor: pointer; transition: all 0.2s; margin-top: 10px;
+        }
+        .btn-save-price:hover { background: rgba(0, 198, 255, 0.2); }
+
+        /* Main Content Area (Orders) */
+        .main-panel {
+            background: var(--card-bg); border: 1px solid var(--border-color); border-radius: 20px;
+            backdrop-filter: blur(20px); -webkit-backdrop-filter: blur(20px); overflow: hidden;
+        }
+
+        /* Nav Tabs */
+        .tabs {
+            display: flex; background: rgba(0,0,0,0.2); border-bottom: 1px solid var(--border-color);
+        }
+        .tab-btn {
+            flex: 1; background: transparent; border: none; padding: 18px 20px; color: var(--text-muted);
+            font-weight: 500; font-size: 0.95rem; cursor: pointer; transition: all 0.2s; border-bottom: 2px solid transparent;
+        }
+        .tab-btn:hover { color: #fff; background: rgba(255,255,255,0.02); }
+        .tab-btn.active { color: var(--accent); border-bottom-color: var(--accent); background: rgba(0,198,255,0.05); }
+
+        .tab-content { display: none; padding: 25px; animation: fadeIn 0.4s ease forwards; }
+        .tab-content.active { display: block; }
+
+        /* Stats Blocks */
+        .analytics-grid {
+            display: grid; grid-template-columns: repeat(3, 1fr); gap: 15px; margin-bottom: 25px;
+        }
+        .a-card { background: rgba(0,0,0,0.3); border: 1px solid var(--border-color); border-radius: 12px; padding: 20px; }
+        .a-title { font-size: 0.8rem; color: var(--text-muted); text-transform: uppercase; margin-bottom: 8px; }
+        .a-val { font-size: 1.8rem; font-weight: 700; color: #fff; }
+
+        @media (max-width: 768px) {
+            .analytics-grid { grid-template-columns: 1fr; }
+        }
+
+        /* Order Tables */
+        .table-filter {
+            display: flex; gap: 10px; margin-bottom: 20px;
+        }
+        .filter-input {
+            padding: 10px 15px; background: rgba(0,0,0,0.3); border: 1px solid rgba(255,255,255,0.1);
+            border-radius: 8px; color: #fff; font-size: 0.9rem; flex: 1; max-width: 300px;
+        }
+        .filter-select {
+            padding: 10px 15px; background: rgba(0,0,0,0.3); border: 1px solid rgba(255,255,255,0.1);
+            border-radius: 8px; color: #fff; font-size: 0.9rem;
+        }
+
+        .table-wrap { overflow-x: auto; }
+        table { width: 100%; border-collapse: collapse; text-align: left; white-space: nowrap; }
+        th { padding: 15px; background: rgba(255,255,255,0.02); color: var(--text-muted); font-size: 0.8rem; text-transform: uppercase; border-bottom: 1px solid var(--border-color); }
+        td { padding: 15px; border-bottom: 1px solid rgba(255,255,255,0.03); color: #ddd; font-size: 0.9rem; }
+        tr:hover td { background: rgba(255,255,255,0.02); }
+        
+        .badge {
+            padding: 5px 10px; border-radius: 12px; font-size: 0.75rem; font-weight: 600; text-transform: uppercase;
+        }
+        .b-live { background: rgba(0, 198, 255, 0.1); color: var(--accent); border: 1px solid rgba(0, 198, 255, 0.2); }
+        .b-past { background: rgba(60, 255, 100, 0.1); color: var(--success); border: 1px solid rgba(60, 255, 100, 0.2); }
+        .b-cancel { background: rgba(255, 60, 60, 0.1); color: var(--danger); border: 1px solid rgba(255, 60, 60, 0.2); }
+
+        .btn-action {
+            background: rgba(255,255,255,0.1); border: 1px solid transparent; color: #fff; padding: 6px 12px;
+            border-radius: 6px; font-size: 0.8rem; cursor: pointer; transition: all 0.2s;
+        }
+        .btn-action:hover { background: rgba(60, 255, 100, 0.2); color: var(--success); }
+
+        @keyframes fadeUp { from { opacity: 0; transform: translateY(20px); } to { opacity: 1; transform: translateY(0); } }
+        @keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
+
+        .loader { display: flex; justify-content: center; align-items: center; height: 40vh; font-size: 1.1rem; color: var(--accent); }
+
+        /* Responsive Design */
+        @media (max-width: 768px) {
+            nav { height: 60px; padding: 0 3%; }
+            .logo { font-size: 1.2rem; }
+            .dashboard-container { padding: 85px 3% 30px; }
+            .welcome-header h1 { font-size: 1.6rem; }
+            .welcome-header p { font-size: 0.9rem; }
+            .side-panel { border-radius: 16px; padding: 20px; }
+            .tabs { flex-wrap: nowrap; overflow-x: auto; }
+            .tab-btn { white-space: nowrap; font-size: 0.85rem; padding: 14px 16px; }
+            .table-filter { flex-direction: column; }
+            .filter-input { max-width: 100%; }
+            th, td { padding: 12px; font-size: 0.85rem; }
+            .nav-right { gap: 8px; }
+            .btn-profile, .btn-logout { padding: 6px 12px; font-size: 0.8rem; }
+        }
+
+        @media (max-width: 480px) {
+            .welcome-header h1 { font-size: 1.3rem; }
+            .btn-profile, .btn-logout { padding: 5px 10px; font-size: 0.75rem; }
+            .tab-btn { padding: 12px 10px; font-size: 0.8rem; }
+            .a-card { padding: 15px; }
+            .a-val { font-size: 1.4rem; }
+            th, td { padding: 10px; font-size: 0.8rem; }
+            .btn-action { padding: 5px 8px; font-size: 0.75rem; }
+            .price-group label { font-size: 0.8rem; }
+            .price-input { padding: 10px 12px 10px 28px; font-size: 0.9rem; }
+        }
+    </style>
+</head>
+<body>
+    <div class="ambient-glow"></div>
+    
+    <nav>
+        <a href="index.html" class="logo">Facility Hub <span class="logo-badge">Vendor</span></a>
+        <div class="nav-right">
+            <a href="profile.html" class="btn-profile">Edit Profile</a>
+            <button class="btn-logout" id="logout-btn">Log Out</button>
+        </div>
+    </nav>
+
+    <div class="dashboard-container">
+        
+        <div class="loader" id="loader">Syncing facility data & metrics...</div>
+
+        <div id="content-wrapper" style="display: none;">
+            <div class="welcome-header">
+                <h1>Facility Operations</h1>
+                <p><span id="val-plantname" style="color: #fff; font-weight: 500;">--</span> &bull; Manage your water distribution</p>
+            </div>
+
+            <div class="status-banner" id="status-banner">
+                <span>⏱</span> Your facility application is currently Pending Approval. Operations will remain locked until verified.
+            </div>
+
+            <div id="vendor-features">
+                <div class="dashboard-grid">
+                    
+                    <!-- Sidebar Pricing Configuration -->
+                    <div class="side-panel">
+                        <div class="panel-title">Pricing Models</div>
+                        <form id="pricing-form">
+                            <div class="price-group">
+                                <label>25L Can Delivery</label>
+                                <div class="price-input-wrapper">
+                                    <span>₹</span><input type="number" id="price-can" class="price-input" placeholder="0.00" required>
+                                </div>
+                            </div>
+                            <div class="price-group">
+                                <label>Monthly Package</label>
+                                <div class="price-input-wrapper">
+                                    <span>₹</span><input type="number" id="price-monthly" class="price-input" placeholder="0.00">
+                                </div>
+                            </div>
+                            <div class="price-group">
+                                <label>Yearly Package</label>
+                                <div class="price-input-wrapper">
+                                    <span>₹</span><input type="number" id="price-yearly" class="price-input" placeholder="0.00">
+                                </div>
+                            </div>
+                            <div class="price-group">
+                                <label>Bulk / Event Rate (Per 100L)</label>
+                                <div class="price-input-wrapper">
+                                    <span>₹</span><input type="number" id="price-events" class="price-input" placeholder="0.00">
+                                </div>
+                            </div>
+                            <button type="submit" class="btn-save-price" id="btn-save-price">Save Pricing</button>
+                            <div id="price-msg" style="text-align: center; font-size: 0.8rem; margin-top: 10px; display: none;"></div>
+                        </form>
+                    </div>
+
+                    <!-- Main Panel Hub -->
+                    <div class="main-panel">
+                        
+                        <!-- Nav Tabs -->
+                        <div class="tabs">
+                            <button class="tab-btn active" onclick="switchMainTab('live')" id="tab-btn-live">Live Orders</button>
+                            <button class="tab-btn" onclick="switchMainTab('past')" id="tab-btn-past">Past Orders</button>
+                            <button class="tab-btn" onclick="switchMainTab('metrics')" id="tab-btn-metrics">Analytics</button>
+                        </div>
+
+                        <!-- 1. Live Orders -->
+                        <div id="tab-live" class="tab-content active">
+                            <div class="table-filter">
+                                <input type="text" id="live-search" class="filter-input" placeholder="Search Order ID or Customer..." onkeyup="filterTableAdvanced('live-tbody', 'live-search', 'live-status')">
+                                <select id="live-status" class="filter-select" onchange="filterTableAdvanced('live-tbody', 'live-search', 'live-status')">
+                                    <option value="">All States</option>
+                                    <option value="pending">Pending</option>
+                                    <option value="accepted">Accepted</option>
+                                </select>
+                            </div>
+                            <div class="table-wrap">
+                                <table>
+                                    <thead>
+                                        <tr>
+                                            <th>Order ID</th>
+                                            <th>Customer Name</th>
+                                            <th>Item / Volume</th>
+                                            <th>Amount</th>
+                                            <th>Status</th>
+                                            <th>Action</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody id="live-tbody">
+                                        <!-- Dynamically Populated via Firestore snapshot -->
+                                    </tbody>
+                                </table>
+                            </div>
+                        </div>
+
+                        <!-- 2. Past Orders -->
+                        <div id="tab-past" class="tab-content">
+                            <div class="table-filter">
+                                <input type="text" id="past-search" class="filter-input" placeholder="Search past Order ID..." onkeyup="filterTableAdvanced('past-tbody', 'past-search', 'past-status')">
+                                <select id="past-status" class="filter-select" onchange="filterTableAdvanced('past-tbody', 'past-search', 'past-status')">
+                                    <option value="">All Outcomes</option>
+                                    <option value="delivered">Delivered</option>
+                                    <option value="cancelled">Cancelled</option>
+                                    <option value="rejected">Rejected</option>
+                                </select>
+                            </div>
+                            <div class="table-wrap">
+                                <table>
+                                    <thead>
+                                        <tr>
+                                            <th>Date</th>
+                                            <th>Order ID</th>
+                                            <th>Customer</th>
+                                            <th>Revenue</th>
+                                            <th>Final Status</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody id="past-tbody">
+                                        <!-- Dynamically Populated via Firestore snapshot -->
+                                    </tbody>
+                                </table>
+                            </div>
+                        </div>
+
+                        <!-- 3. Analytics -->
+                        <div id="tab-metrics" class="tab-content">
+                            <div class="analytics-grid">
+                                <div class="a-card">
+                                    <div class="a-title">Total Revenue (Month)</div>
+                                    <div class="a-val" style="color: var(--success);">₹24,500</div>
+                                </div>
+                                <div class="a-card">
+                                    <div class="a-title">Total Deliveries</div>
+                                    <div class="a-val">342</div>
+                                </div>
+                                <div class="a-card">
+                                    <div class="a-title">Active Subscriptions</div>
+                                    <div class="a-val" style="color: var(--accent);">28</div>
+                                </div>
+                            </div>
+                            <div style="background: rgba(0,0,0,0.3); border: 1px solid var(--border-color); border-radius: 12px; padding: 25px; text-align: center;">
+                                <div style="font-size:2.5rem; margin-bottom:12px;">📊</div>
+                                <h3 style="margin-bottom:10px; color:#fff;">Vendor Operations Report</h3>
+                                <p style="color: var(--text-muted); font-size: 0.9rem; margin-bottom:20px; max-width:400px; margin-left:auto; margin-right:auto; line-height:1.6;">Generate a secure PDF audit of your facility's lifetime performance — orders processed, revenue earned, and delivery success rates.</p>
+                                <button class="btn-save-price" style="max-width:280px; font-size:1rem; padding:14px 20px; background: linear-gradient(135deg, var(--primary), var(--accent)); color:#fff; border:none; border-radius:10px; font-weight:700;" onclick="generateVendorAuditPDF()">📥 Download My Ops Report</button>
+                            </div>
+                        </div>
+
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- PDF Generator -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js"></script>
+
+    <!-- Firebase SDKs -->
+    <script src="https://www.gstatic.com/firebasejs/8.10.1/firebase-app.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/8.10.1/firebase-auth.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/8.10.1/firebase-firestore.js"></script>
+    
+    <script src="firebase-config.js"></script>
+    <script>
+        // UI Helpers
+        function switchMainTab(tabId) {
+            document.querySelectorAll('.tab-content').forEach(v => v.classList.remove('active'));
+            document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+            document.getElementById(`tab-${tabId}`).classList.add('active');
+            document.getElementById(`tab-btn-${tabId}`).classList.add('active');
+        }
+
+        function filterTableAdvanced(tbodyId, inputId, selectId) {
+            const trs = document.querySelectorAll(`#${tbodyId} tr`);
+            const filterText = document.getElementById(inputId).value.toLowerCase();
+            const filterSelect = document.getElementById(selectId) ? document.getElementById(selectId).value.toLowerCase() : '';
+            trs.forEach(tr => {
+                const text = tr.innerText.toLowerCase();
+                const matchText = text.includes(filterText);
+                const matchSelect = filterSelect === '' || text.includes(filterSelect);
+                tr.style.display = (matchText && matchSelect) ? '' : 'none';
+            });
+        }
+
+        document.addEventListener('DOMContentLoaded', () => {
+            const logoutBtn = document.getElementById('logout-btn');
+            let currentVendorUid = null;
+            
+            // Listen for auth state
+            window.wowAuth.onAuthStateChanged(async (user) => {
+                if (user) {
+                    currentVendorUid = user.uid;
+                    try {
+                        const docRef = await window.wowDB.collection('waterplants').doc(user.uid).get();
+                        
+                        if (docRef.exists) {
+                            const data = docRef.data();
+                            
+                            document.getElementById('val-plantname').textContent = data.plantName || 'Unnamed Facility';
+
+                            const banner = document.getElementById('status-banner');
+                            if(data.status === 'approved') {
+                                banner.className = 'status-banner approved';
+                                banner.innerHTML = '<span>✅</span> Your facility is Approved and live on the WOW network.';
+                                document.getElementById('vendor-features').style.display = 'block';
+                            } else if (data.status === 'rejected') {
+                                banner.className = 'status-banner rejected';
+                                banner.innerHTML = '<span>❌</span> Your facility application was rejected by Administration.';
+                            }
+                            
+                            // Load existing pricing if set
+                            if(data.pricing) {
+                                document.getElementById('price-can').value = data.pricing.can25 || '';
+                                document.getElementById('price-monthly').value = data.pricing.monthly || '';
+                                document.getElementById('price-yearly').value = data.pricing.yearly || '';
+                                document.getElementById('price-events').value = data.pricing.events || '';
+                            }
+
+                            document.getElementById('loader').style.display = 'none';
+                            document.getElementById('content-wrapper').style.display = 'block';
+
+                            // Initialize Live Database Listener
+                            if(data.status === 'approved') {
+                                listenToOrders(user.uid);
+                            }
+
+                        } else {
+                            window.location.href = 'userdashboard.html';
+                        }
+                    } catch (error) {
+                        console.error('Error fetching facility data:', error);
+                        alert("Could not load facility data. Check permissions.");
+                    }
+                } else {
+                    window.location.href = 'waterplantlogin.html';
+                }
+            });
+
+            // Handle Pricing Form Save
+            document.getElementById('pricing-form').addEventListener('submit', async (e) => {
+                e.preventDefault();
+                const btn = document.getElementById('btn-save-price');
+                const msg = document.getElementById('price-msg');
+                btn.textContent = 'Saving...'; btn.disabled = true;
+
+                const newPricing = {
+                    can25: document.getElementById('price-can').value,
+                    monthly: document.getElementById('price-monthly').value,
+                    yearly: document.getElementById('price-yearly').value,
+                    events: document.getElementById('price-events').value
+                };
+
+                try {
+                    await window.wowDB.collection('waterplants').doc(currentVendorUid).update({
+                        pricing: newPricing
+                    });
+                    msg.style.display = 'block';
+                    msg.style.color = '#3cff64';
+                    msg.textContent = 'Pricing synced across delivery network!';
+                    setTimeout(() => msg.style.display = 'none', 3000);
+                } catch(err) {
+                    msg.style.display = 'block';
+                    msg.style.color = '#ff3c3c';
+                    msg.textContent = 'Failed to save pricing.';
+                } finally {
+                    btn.textContent = 'Save Pricing'; btn.disabled = false;
+                }
+            });
+
+            // Handle Logout
+            logoutBtn.addEventListener('click', () => {
+                window.wowAuth.signOut().then(() => {
+                    window.location.href = 'waterplantlogin.html';
+                });
+            });
+        });
+
+        // Real-Time Orders Pipeline
+        function listenToOrders(plantId) {
+            window.wowDB.collection('orders')
+                .where('plantId', '==', plantId)
+                .onSnapshot((snapshot) => {
+                    let liveHtml = '';
+                    let pastHtml = '';
+                    let revTotal = 0; let totalDeliveries = 0;
+
+                    // Fetch and Soft-Sort in JS to prevent Firebase Indexing requirements
+                    const docs = snapshot.docs.map(doc => ({ id: doc.id, ...doc.data() }));
+                    
+                    docs.sort((a, b) => {
+                        const tA = a.orderDate ? a.orderDate.toMillis() : 0;
+                        const tB = b.orderDate ? b.orderDate.toMillis() : 0;
+                        return tB - tA; // Descending
+                    });
+                    
+                    window.allVendorOrders = docs;
+
+                    docs.forEach(order => {
+                        let itemStr = '';
+                        if(order.quantities?.can25) itemStr += `${order.quantities.can25}x 25L Can<br>`;
+                        if(order.quantities?.monthly) itemStr += `${order.quantities.monthly}x M-Pk<br>`;
+                        if(order.quantities?.yearly) itemStr += `${order.quantities.yearly}x Y-Pk<br>`;
+                        if(order.quantities?.events) itemStr += `${order.quantities.events}x Bulk Tier`;
+                        
+                        const shortId = order.id.substring(0, 7).toUpperCase();
+                        const dt = order.orderDate ? new Date(order.orderDate.toDate()).toLocaleDateString() : 'Just Now';
+
+                        let mapBtn = '';
+                        if(order.coordinates && order.coordinates.lat) {
+                            mapBtn = `<a href="https://www.google.com/maps/search/?api=1&query=${order.coordinates.lat},${order.coordinates.lon}" target="_blank" class="btn-action" style="background:rgba(0,198,255,0.1); color:var(--accent); border-color:rgba(0,198,255,0.3); text-decoration:none; padding:4px 8px; margin-right:5px; display:inline-block;">📍 Route</a>`;
+                        }
+                        
+                        let pdfBtn = `<button class="btn-action" style="background:rgba(255,171,0,0.1); color:var(--warning); border-color:rgba(255,171,0,0.3); margin-right:5px;" onclick="downloadPDF('${order.id}')">📄 PDF</button>`;
+
+                        if(order.status === 'pending' || order.status === 'accepted') {
+                            const badgeCls = order.status === 'pending' ? 'b-cancel' : 'b-live';
+                            const btnStr = order.status === 'pending' 
+                                ? `<button class="btn-action" onclick="updateOrderStatus('${order.id}', 'accepted')">Accept Order</button>`
+                                : `<button class="btn-action" onclick="updateOrderStatus('${order.id}', 'delivered')">Mark Delivered</button>`;
+                            
+                            liveHtml += `
+                                <tr>
+                                    <td>
+                                        <div style="font-family: monospace; color: var(--accent); margin-bottom:4px;">#${shortId}</div>
+                                        <div style="font-size:0.8rem; color:var(--text-muted);">OTP: <strong style="color:#fff; background:rgba(255,255,255,0.1); padding:2px 6px; border-radius:4px; letter-spacing:1px;">${order.deliveryOTP || 'N/A'}</strong></div>
+                                    </td>
+                                    <td>
+                                        <div style="font-weight:600; color:#fff;">${order.customerName}</div>
+                                        <div style="font-size:0.75rem; color:#888; margin-top:4px; max-width:180px; white-space:normal; line-height:1.4;">${order.deliveryAddress || 'No Address Logged'}</div>
+                                    </td>
+                                    <td style="font-size:0.85rem; line-height:1.4;">${itemStr}</td>
+                                    <td style="font-weight:600; color:#fff;">₹${order.totalAmount}</td>
+                                    <td><span class="badge ${badgeCls}">${order.status.toUpperCase()}</span></td>
+                                    <td style="white-space:nowrap;">
+                                        <div style="display:flex; gap:6px; align-items:center;">
+                                            ${mapBtn}
+                                            ${pdfBtn}
+                                            ${btnStr}
+                                        </div>
+                                    </td>
+                                </tr>
+                            `;
+                        } else {
+                            if(order.status === 'delivered') { revTotal += Number(order.totalAmount); totalDeliveries++; }
+
+                            const badgeCls = order.status === 'delivered' ? 'b-past' : 'b-cancel';
+                            pastHtml += `
+                                <tr>
+                                    <td>${dt}</td>
+                                    <td style="font-family: monospace;">#${shortId}</td>
+                                    <td>${order.customerName}</td>
+                                    <td style="color: #fff; font-weight: 500;">₹${order.totalAmount}</td>
+                                    <td><span class="badge ${badgeCls}">${order.status.toUpperCase()}</span></td>
+                                </tr>
+                            `;
+                        }
+                    });
+
+                    document.getElementById('live-tbody').innerHTML = liveHtml || '<tr><td colspan="6" style="text-align:center;">No active orders yet.</td></tr>';
+                    document.getElementById('past-tbody').innerHTML = pastHtml || '<tr><td colspan="5" style="text-align:center;">No past orders logged.</td></tr>';
+                    
+                    const analyticsGrid = document.querySelector('.analytics-grid');
+                    if (analyticsGrid) {
+                        analyticsGrid.innerHTML = `
+                            <div class="a-card">
+                                <div class="a-title">Lifetime Revenue</div>
+                                <div class="a-val" style="color: var(--success);">₹${revTotal}</div>
+                            </div>
+                            <div class="a-card">
+                                <div class="a-title">Total Processed Orders</div>
+                                <div class="a-val">${totalDeliveries}</div>
+                            </div>
+                            <div class="a-card">
+                                <div class="a-title">Avg Order Value</div>
+                                <div class="a-val" style="color: var(--accent);">₹${totalDeliveries > 0 ? (revTotal / totalDeliveries).toFixed(0) : 0}</div>
+                            </div>
+                        `;
+                    }
+                });
+        }
+
+        async function updateOrderStatus(orderId, newStatus) {
+            try {
+                await window.wowDB.collection('orders').doc(orderId).update({ status: newStatus });
+            } catch(e) { console.error("Failed to update status", e); alert("Status update failed. Check network."); }
+        }
+
+        window.downloadPDF = function(orderId) {
+            const order = window.allVendorOrders.find(o => o.id === orderId);
+            if(!order) return;
+            
+            const invoiceBox = document.createElement('div');
+            invoiceBox.style.padding = '40px'; invoiceBox.style.fontFamily = 'Inter, sans-serif';
+            invoiceBox.style.color = '#000'; invoiceBox.style.background = '#fff'; invoiceBox.style.width = '800px';
+            
+            invoiceBox.innerHTML = `
+                <div style="border-bottom: 2px solid #0071e3; padding-bottom: 20px; margin-bottom: 30px;">
+                    <h1 style="color:#0071e3; margin:0 0 5px 0;">WOW Delivery Invoice</h1>
+                    <p style="color:#666; margin:0; font-size:1.1rem;">Transaction ID: #${order.id.toUpperCase()}</p>
+                </div>
+                
+                <table style="width:100%; text-align:left; border-collapse:collapse; margin-bottom:40px;">
+                    <tr>
+                        <td style="vertical-align:top; width:50%;">
+                            <h3 style="color:#333; margin-bottom:10px;">Facility Partner</h3>
+                            <p style="color:#555; margin:0; line-height:1.5;"><strong>${order.plantName}</strong><br>Network ID: ${order.plantId.substring(0,8)}</p>
+                        </td>
+                        <td style="vertical-align:top; width:50%;">
+                            <h3 style="color:#333; margin-bottom:10px;">Customer Details</h3>
+                            <p style="color:#555; margin:0; line-height:1.5;"><strong>${order.customerName}</strong><br>Contact: ${order.customerPhone || 'N/A'}</p>
+                        </td>
+                    </tr>
+                    <tr>
+                        <td colspan="2" style="padding-top:25px;">
+                            <h3 style="color:#333; margin-bottom:10px;">Delivery Destination</h3>
+                            <p style="color:#555; margin:0; line-height:1.5; max-width:600px;">${order.deliveryAddress || 'Address not provided'}</p>
+                            <p style="color:#888; margin-top:5px; font-size:0.9rem;">GPS Trace: ${order.coordinates?.lat ? order.coordinates.lat + ', ' + order.coordinates.lon : 'Unavailable'}</p>
+                        </td>
+                    </tr>
+                </table>
+                
+                <table style="width:100%; border-collapse:collapse; margin-bottom:30px;">
+                    <tr style="background:#f5f5f7; border-bottom:2px solid #ddd;">
+                        <th style="padding:15px; border:1px solid #ddd; color:#333;">Item Description & Quantity</th>
+                        <th style="padding:15px; border:1px solid #ddd; text-align:right; color:#333; width:150px;">Total Allocated</th>
+                    </tr>
+                    <tr>
+                        <td style="padding:20px 15px; border:1px solid #ddd; color:#555; line-height:1.8;">
+                            ${order.quantities?.can25 ? `<strong>${order.quantities.can25}x</strong> Standard 25L Cans<br>` : ''}
+                            ${order.quantities?.monthly ? `<strong>${order.quantities.monthly}x</strong> WOW Monthly Subs<br>` : ''}
+                            ${order.quantities?.yearly ? `<strong>${order.quantities.yearly}x</strong> WOW Yearly SLA<br>` : ''}
+                            ${order.quantities?.events ? `<strong>${order.quantities.events}x</strong> Bulk Event Fleet Tier<br>` : ''}
+                        </td>
+                        <td style="padding:20px 15px; border:1px solid #ddd; text-align:right; font-weight:700; color:#000; font-size:1.1rem; vertical-align:top;">₹${order.totalAmount}.00</td>
+                    </tr>
+                </table>
+                
+                <div style="text-align:right; margin-top:10px; font-size:1.5rem; color:#000;">
+                    <strong>Grand Total: ₹${order.totalAmount}.00</strong>
+                </div>
+                
+                <div style="margin-top:60px; text-align:center; padding-top:20px; border-top:1px solid #eee;">
+                    <strong style="font-size:1.2rem; letter-spacing:2px; color:#0071e3;">OTP VERIFICATION: ${order.deliveryOTP || 'N/A'}</strong>
+                    <p style="color:#888; font-size:0.95rem; margin-top:10px;">Thank you for securing water access with the WOW framework.</p>
+                </div>
+            `;
+            
+            html2pdf().set({
+                margin: 0.5, filename: 'WOW_Invoice_' + order.id.substring(0,8).toUpperCase() + '.pdf',
+                image: { type: 'jpeg', quality: 0.98 }, html2canvas: { scale: 2 },
+                jsPDF: { unit: 'in', format: 'letter', orientation: 'portrait' }
+            }).from(invoiceBox).save();
+        };
+
+        window.generateVendorAuditPDF = function() {
+            if(!window.allVendorOrders || window.allVendorOrders.length === 0) {
+                return alert('No order data available yet. Wait for orders to load.');
+            }
+
+            let rev = 0; let delivered = 0; let total = window.allVendorOrders.length;
+            const plantName = document.getElementById('val-plantname').textContent || 'Unnamed Facility';
+            
+            window.allVendorOrders.forEach(o => {
+                if(o.status === 'delivered') {
+                    rev += Number(o.totalAmount || 0);
+                    delivered++;
+                }
+            });
+
+            const avgOrder = delivered > 0 ? (rev / delivered).toFixed(0) : 0;
+
+            const invoiceBox = document.createElement('div');
+            invoiceBox.style.padding = '40px'; invoiceBox.style.fontFamily = 'Inter, sans-serif';
+            invoiceBox.style.background = '#fff'; invoiceBox.style.color = '#000'; invoiceBox.style.width = '800px';
+
+            invoiceBox.innerHTML = `
+                <div style="border-bottom: 3px solid #0071e3; padding-bottom: 20px; margin-bottom: 30px; display:flex; justify-content:space-between; align-items:flex-end;">
+                    <div>
+                        <h1 style="color:#0071e3; margin:0 0 5px 0;">Vendor Operations Audit</h1>
+                        <p style="color:#666; margin:0; font-size:1.1rem;">${plantName}</p>
+                    </div>
+                    <div style="text-align:right; font-size:0.9rem; color:#888;">
+                        Generated: ${new Date().toLocaleString()}
+                    </div>
+                </div>
+
+                <div style="display:grid; grid-template-columns:1fr 1fr 1fr; gap:20px; margin-bottom:40px;">
+                    <div style="background:#f5f5f7; padding:20px; border-radius:10px; border:1px solid #ddd;">
+                        <div style="font-size:0.8rem; color:#888; text-transform:uppercase; font-weight:700;">Gross Revenue</div>
+                        <div style="font-size:2rem; font-weight:700; color:#3cff64; margin-top:5px;">₹${rev.toLocaleString()}</div>
+                    </div>
+                    <div style="background:#f5f5f7; padding:20px; border-radius:10px; border:1px solid #ddd;">
+                        <div style="font-size:0.8rem; color:#888; text-transform:uppercase; font-weight:700;">Deliveries Completed</div>
+                        <div style="font-size:2rem; font-weight:700; color:#0071e3; margin-top:5px;">${delivered} / ${total}</div>
+                    </div>
+                    <div style="background:#f5f5f7; padding:20px; border-radius:10px; border:1px solid #ddd;">
+                        <div style="font-size:0.8rem; color:#888; text-transform:uppercase; font-weight:700;">Avg Order Value</div>
+                        <div style="font-size:2rem; font-weight:700; margin-top:5px;">₹${avgOrder}</div>
+                    </div>
+                </div>
+
+                <table style="width:100%; border-collapse:collapse; margin-bottom:30px; font-size:0.9rem;">
+                    <tr style="background:#222; color:#fff;">
+                        <th style="padding:12px; border:1px solid #222;">Order ID</th>
+                        <th style="padding:12px; border:1px solid #222;">Customer</th>
+                        <th style="padding:12px; border:1px solid #222;">Amount</th>
+                        <th style="padding:12px; border:1px solid #222;">Status</th>
+                        <th style="padding:12px; border:1px solid #222;">Delivery Address</th>
+                    </tr>
+                    ${window.allVendorOrders.slice(0, 25).map(o => `
+                        <tr>
+                            <td style="padding:10px; border:1px solid #ccc;">#${o.id.substring(0,6)}</td>
+                            <td style="padding:10px; border:1px solid #ccc;">${o.customerName}</td>
+                            <td style="padding:10px; border:1px solid #ccc; font-weight:bold;">₹${o.totalAmount}</td>
+                            <td style="padding:10px; border:1px solid #ccc;">${o.status.toUpperCase()}</td>
+                            <td style="padding:10px; border:1px solid #ccc; font-size:0.8rem; max-width:180px; white-space:normal;">${o.deliveryAddress || 'N/A'}</td>
+                        </tr>
+                    `).join('')}
+                </table>
+                <p style="font-size:0.8rem; color:#888; margin-bottom:30px;">(Showing up to 25 most recent orders)</p>
+
+                <div style="text-align:center; padding-top:20px; border-top:1px dashed #ccc; font-size:0.85rem; color:#888;">
+                    This report is auto-generated by the WOW Vendor Operations Engine. For discrepancies, contact platform support.
+                </div>
+            `;
+
+            html2pdf().set({
+                margin: 0.5, filename: 'WOW_VendorOps_' + plantName.replace(/\s/g, '_') + '.pdf',
+                image: { type: 'jpeg', quality: 0.98 }, html2canvas: { scale: 2 },
+                jsPDF: { unit: 'in', format: 'letter', orientation: 'portrait' }
+            }).from(invoiceBox).save();
+        };
+    </script>
+</body>
+</html>

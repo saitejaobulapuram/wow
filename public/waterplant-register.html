@@ -1,0 +1,528 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Waterplant Registration - WOW</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600;700&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --primary: #0071e3;
+            --accent: #00c6ff;
+            --text-main: #f5f5f7;
+            --text-muted: #a1a1a6;
+            --bg-color: #000000;
+            --card-bg: rgba(25, 25, 25, 0.4);
+            --border-color: rgba(255, 255, 255, 0.1);
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: 'Inter', sans-serif;
+        }
+
+        body {
+            background-color: var(--bg-color);
+            color: var(--text-main);
+            min-height: 100vh;
+            position: relative;
+        }
+
+        /* Ambient Background Glow */
+        .ambient-glow {
+            position: fixed;
+            top: 20%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            width: 100vw;
+            height: 100vh;
+            background: radial-gradient(ellipse at top, rgba(0, 198, 255, 0.1) 0%, rgba(0, 113, 227, 0.05) 50%, transparent 80%);
+            pointer-events: none;
+            z-index: 0;
+        }
+
+        /* Navigation */
+        nav {
+            position: absolute;
+            top: 0;
+            width: 100%;
+            height: 70px;
+            background: transparent;
+            z-index: 100;
+            display: flex;
+            justify-content: flex-start;
+            align-items: center;
+            padding: 0 5%;
+        }
+
+        .logo {
+            font-size: 1.6rem;
+            font-weight: 700;
+            letter-spacing: -0.5px;
+            background: linear-gradient(90deg, #fff, var(--accent));
+            -webkit-background-clip: text;
+            background-clip: text;
+            -webkit-text-fill-color: transparent;
+            text-decoration: none;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        /* Main Container */
+        .main-container {
+            display: flex;
+            justify-content: center;
+            padding: 100px 5% 60px; /* Top padding to clear navbar */
+            z-index: 10;
+            position: relative;
+        }
+
+        .registration-card {
+            background: var(--card-bg);
+            border: 1px solid var(--border-color);
+            border-radius: 24px;
+            padding: 50px 60px;
+            width: 100%;
+            max-width: 800px;
+            backdrop-filter: blur(20px);
+            -webkit-backdrop-filter: blur(20px);
+            box-shadow: 0 20px 40px rgba(0,0,0,0.5);
+            animation: fadeUp 0.6s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+            opacity: 0;
+            transform: translateY(20px);
+        }
+
+        @keyframes fadeUp {
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .header-section {
+            text-align: center;
+            margin-bottom: 50px;
+        }
+
+        .header-section h1 {
+            font-size: 2.5rem;
+            font-weight: 700;
+            margin-bottom: 15px;
+            letter-spacing: -1px;
+            background: linear-gradient(to right, #fff, #b5b5b5);
+            -webkit-background-clip: text;
+            background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        .header-section p {
+            color: var(--text-muted);
+            font-size: 1.1rem;
+            max-width: 500px;
+            margin: 0 auto;
+            line-height: 1.5;
+        }
+
+        /* Form */
+        .form-section-title {
+            font-size: 1.2rem;
+            font-weight: 600;
+            color: #fff;
+            margin-bottom: 20px;
+            padding-bottom: 10px;
+            border-bottom: 1px solid rgba(255,255,255,0.1);
+        }
+
+        .form-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 20px;
+            margin-bottom: 30px;
+        }
+
+        .form-group {
+            margin-bottom: 20px;
+        }
+
+        .form-group.full-width {
+            grid-column: 1 / -1;
+        }
+
+        .form-group label {
+            display: block;
+            margin-bottom: 8px;
+            font-size: 0.85rem;
+            font-weight: 600;
+            color: var(--text-muted);
+            letter-spacing: 0.5px;
+            text-transform: uppercase;
+        }
+
+        .form-control {
+            width: 100%;
+            padding: 14px 16px;
+            background: rgba(0, 0, 0, 0.3);
+            border: 1px solid rgba(255, 255, 255, 0.15);
+            border-radius: 12px;
+            color: #fff;
+            font-size: 1rem;
+            transition: border-color 0.3s, box-shadow 0.3s, background 0.3s;
+            outline: none;
+        }
+        
+        textarea.form-control {
+            resize: vertical;
+            min-height: 100px;
+        }
+
+        .form-control:focus {
+            border-color: var(--accent);
+            background: rgba(0, 0, 0, 0.5);
+            box-shadow: 0 0 0 4px rgba(0, 198, 255, 0.1);
+        }
+
+        .form-control::placeholder {
+            color: rgba(255, 255, 255, 0.3);
+        }
+        
+        .upload-area {
+            border: 2px dashed rgba(255, 255, 255, 0.2);
+            border-radius: 12px;
+            padding: 30px;
+            text-align: center;
+            background: rgba(0, 0, 0, 0.2);
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+        
+        .upload-area:hover {
+            border-color: var(--accent);
+            background: rgba(0, 198, 255, 0.05);
+        }
+        
+        .upload-area span {
+            color: var(--text-muted);
+            font-size: 0.9rem;
+            display: block;
+            margin-top: 10px;
+        }
+
+        /* Buttons */
+        .btn-submit {
+            width: 100%;
+            padding: 18px;
+            border-radius: 12px;
+            background: linear-gradient(135deg, var(--primary), var(--accent));
+            color: white;
+            border: none;
+            font-size: 1.1rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: transform 0.2s, box-shadow 0.2s;
+            box-shadow: 0 4px 15px rgba(0, 198, 255, 0.2);
+            margin-top: 10px;
+        }
+
+        .btn-submit:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 20px rgba(0, 198, 255, 0.4);
+        }
+
+        .btn-submit:active {
+            transform: translateY(0);
+        }
+
+        @media (max-width: 768px) {
+            nav { padding: 0 3%; height: 60px; }
+            .logo { font-size: 1.3rem; }
+            .main-container { padding: 85px 3% 40px; }
+            .registration-card { padding: 35px 25px; border-radius: 20px; }
+            .form-grid { grid-template-columns: 1fr; gap: 0; }
+            .header-section h1 { font-size: 1.8rem; }
+            .header-section p { font-size: 0.95rem; }
+        }
+        
+        @media (max-width: 480px) {
+            .registration-card { padding: 25px 18px; border-radius: 14px; }
+            .header-section h1 { font-size: 1.5rem; }
+            .header-section p { font-size: 0.85rem; }
+            .form-control { padding: 12px 14px; font-size: 0.95rem; }
+            .btn-submit { padding: 14px; font-size: 0.95rem; }
+            .upload-area { padding: 20px; }
+            .upload-area span { font-size: 0.8rem; }
+        }
+    </style>
+</head>
+<body>
+    
+    <div class="ambient-glow"></div>
+
+    <nav>
+        <a href="index.html" class="logo">
+            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+                <path d="M10 19L3 12M3 12L10 5M3 12H21" stroke="url(#paint0_linear)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+                <defs>
+                    <linearGradient id="paint0_linear" x1="3" y1="5" x2="21" y2="19" gradientUnits="userSpaceOnUse">
+                        <stop stop-color="#00C6FF"/>
+                        <stop offset="1" stop-color="#0071E3"/>
+                    </linearGradient>
+                </defs>
+            </svg>
+            Back to Home
+        </a>
+    </nav>
+
+    <div class="main-container">
+        <div class="registration-card">
+            <div class="header-section">
+                <h1>Partner with WOW</h1>
+                <p>Register your water processing facility to join our certified supply network and scale your distribution.</p>
+            </div>
+
+            <form id="waterplant-form">
+                
+                <!-- Feedback message div -->
+                <div id="form-msg" style="display: none; padding: 12px; border-radius: 8px; margin-bottom: 20px; font-size: 0.9rem; text-align: center;"></div>
+
+                <h3 class="form-section-title">Facility Details</h3>
+                <div class="form-grid">
+                    <div class="form-group full-width">
+                        <label for="plantname">Waterplant Name</label>
+                        <input type="text" id="plantname" class="form-control" placeholder="AquaPure Processing LLC" required>
+                    </div>
+                    
+                    <div class="form-group full-width">
+                        <label for="address">Facility Address</label>
+                        <textarea id="address" class="form-control" placeholder="Physical location of operations..." required></textarea>
+                    </div>
+                    
+                    <div class="form-group full-width" style="background: rgba(0,0,0,0.3); border: 1px solid rgba(255,255,255,0.05); padding: 15px; border-radius: 12px; margin-top: -5px;">
+                        <label>Location Coordinates</label>
+                        <div style="display: flex; gap: 10px; margin-bottom: 12px;">
+                            <input type="text" id="latitude" class="form-control" placeholder="Latitude (e.g. 17.3850)" required>
+                            <input type="text" id="longitude" class="form-control" placeholder="Longitude (e.g. 78.4867)" required>
+                        </div>
+                        <button type="button" id="get-location-btn" style="padding: 12px 15px; border-radius: 8px; background: rgba(0, 198, 255, 0.15); color: #00c6ff; border: 1px dashed #00c6ff; cursor: pointer; font-size: 0.9rem; font-weight: 600; width: 100%; transition: all 0.2s;">📍 Fetch Live GPS Location</button>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label for="capacity">Daily Production Capacity (Liters)</label>
+                        <input type="number" id="capacity" class="form-control" placeholder="e.g. 50000" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="certification">Quality Certification (if any)</label>
+                        <input type="text" id="certification" class="form-control" placeholder="ISO 9001 / FSSAI">
+                    </div>
+                </div>
+
+                <h3 class="form-section-title">Contact Information & Account Setup</h3>
+                <div class="form-grid">
+                    <div class="form-group full-width">
+                        <label for="owner">Owner / Manager Name</label>
+                        <input type="text" id="owner" class="form-control" placeholder="Jane Doe" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="phone1">Contact Number 1</label>
+                        <input type="tel" id="phone1" class="form-control" placeholder="+1 (555) 000-0000" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="phone2">Contact Number 2</label>
+                        <input type="tel" id="phone2" class="form-control" placeholder="+1 (555) 111-1111" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="email">Business Email (Login ID)</label>
+                        <input type="email" id="email" class="form-control" placeholder="contact@aquapure.com" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="password">Account Password</label>
+                        <input type="password" id="password" class="form-control" placeholder="Create a secure password" minlength="6" required>
+                    </div>
+                </div>
+                
+                <h3 class="form-section-title">Facility Images</h3>
+                <div class="form-group full-width">
+                    <label class="upload-area" for="facilityImage">
+                        <svg width="40" height="40" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" style="margin-bottom: 10px;">
+                            <path d="M7 16V13M10.5 16V10M14 16V13M17.5 16V11" stroke="rgba(255,255,255,0.5)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+                            <rect x="3" y="4" width="18" height="16" rx="2" stroke="rgba(255,255,255,0.5)" stroke-width="2"/>
+                        </svg>
+                        <span id="file-name-display" style="color: #fff; font-weight: 600;">Click to upload facility photos</span>
+                        <span>Drag and drop JPG, PNG. Max 5MB per file.</span>
+                        <!-- Hidden actual file input -->
+                        <input type="file" id="facilityImage" accept="image/png, image/jpeg" style="display: none;" multiple required>
+                    </label>
+                </div>
+
+                <button type="submit" class="btn-submit" id="submit-btn">Submit Application</button>
+            </form>
+            
+        </div>
+    </div>
+
+    <!-- Firebase v8 SDK scripts -->
+    <script src="https://www.gstatic.com/firebasejs/8.10.1/firebase-app.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/8.10.1/firebase-auth.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/8.10.1/firebase-firestore.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/8.10.1/firebase-storage.js"></script>
+    
+    <!-- Custom Obfuscated Config -->
+    <script src="firebase-config.js"></script>
+
+    <!-- Custom Registration Logic -->
+    <script>
+        const form = document.getElementById('waterplant-form');
+        const submitBtn = document.getElementById('submit-btn');
+        const msgDiv = document.getElementById('form-msg');
+        const fileInput = document.getElementById('facilityImage');
+        const fileNameDisplay = document.getElementById('file-name-display');
+
+        // Geolocation Logic
+        const locBtn = document.getElementById('get-location-btn');
+        locBtn.addEventListener('click', () => {
+            if (navigator.geolocation) {
+                locBtn.textContent = 'Fetching...';
+                navigator.geolocation.getCurrentPosition(
+                    (position) => {
+                        document.getElementById('latitude').value = position.coords.latitude;
+                        document.getElementById('longitude').value = position.coords.longitude;
+                        locBtn.textContent = '📍 Location Captured!';
+                        locBtn.style.background = 'rgba(60, 255, 100, 0.15)';
+                        locBtn.style.border = '1px solid #3cff64';
+                        locBtn.style.color = '#3cff64';
+                    },
+                    (error) => {
+                        alert("Could not get location automatically. Please enter coordinates manually.");
+                        locBtn.textContent = '📍 Fetch Live GPS Location';
+                    }
+                );
+            } else {
+                alert("Geolocation is not supported by your browser.");
+            }
+        });
+
+        // Update UI when file is selected
+        fileInput.addEventListener('change', (e) => {
+            if (e.target.files.length > 0) {
+                fileNameDisplay.textContent = `Selected: ${e.target.files.length} image(s)`;
+                fileNameDisplay.style.color = 'var(--accent)';
+            }
+        });
+
+        const showMessage = (msg, isError = false) => {
+            msgDiv.style.display = 'block';
+            msgDiv.textContent = msg;
+            msgDiv.style.backgroundColor = isError ? 'rgba(255, 60, 60, 0.2)' : 'rgba(60, 255, 100, 0.2)';
+            msgDiv.style.color = isError ? '#ff8e8e' : '#a2ffb3';
+            msgDiv.style.border = `1px solid ${isError ? '#ff3c3c' : '#3cff64'}`;
+            msgDiv.scrollIntoView({ behavior: 'smooth', block: 'center' });
+        };
+
+        form.addEventListener('submit', async (e) => {
+            e.preventDefault();
+            
+            // Extract Account Data
+            const emailValue = document.getElementById('email').value.trim();
+            const passValue = document.getElementById('password').value;
+
+            // Gather all input values
+            const plantData = {
+                plantName: document.getElementById('plantname').value.trim(),
+                address: document.getElementById('address').value.trim(),
+                location: {
+                    latitude: document.getElementById('latitude').value.trim(),
+                    longitude: document.getElementById('longitude').value.trim()
+                },
+                capacity: Number(document.getElementById('capacity').value),
+                certification: document.getElementById('certification').value.trim(),
+                ownerName: document.getElementById('owner').value.trim(),
+                phone1: document.getElementById('phone1').value.trim(),
+                phone2: document.getElementById('phone2').value.trim(),
+                email: emailValue,
+                status: 'pending', // Admins will need to review this
+                createdAt: firebase.firestore.FieldValue.serverTimestamp()
+            };
+
+            const files = fileInput.files;
+
+            if (files.length === 0) {
+                showMessage("Please upload at least one facility image.", true);
+                return;
+            }
+
+            // Basic UI State
+            submitBtn.textContent = 'Uploading & Submitting...';
+            submitBtn.disabled = true;
+
+            try {
+                // 1. Create the Auth Account first
+                const userCredential = await window.wowAuth.createUserWithEmailAndPassword(emailValue, passValue);
+                const user = userCredential.user;
+                
+                // Add userId reference to facility
+                plantData.ownerUid = user.uid;
+
+                // 2. Upload multiple images to Cloudinary
+                const imageUrls = [];
+                const cloudName = "dai1kdjom";
+                const uploadPreset = "wow(water on wheels)";
+                const clUrl = `https://api.cloudinary.com/v1_1/${cloudName}/image/upload`;
+
+                for(let i = 0; i < files.length; i++) {
+                    const imageFile = files[i];
+                    
+                    const fd = new FormData();
+                    fd.append('file', imageFile);
+                    fd.append('upload_preset', uploadPreset);
+
+                    const response = await fetch(clUrl, {
+                        method: 'POST',
+                        body: fd
+                    });
+
+                    const data = await response.json();
+                    
+                    if (data.secure_url) {
+                        imageUrls.push(data.secure_url);
+                    } else {
+                        throw new Error("Failed to upload image to Cloudinary.");
+                    }
+                }
+                
+                // Add the image URLs array to our database payload
+                plantData.imageUrls = imageUrls;
+
+                // 3. Save complete facility info to Firestore `waterplants` collection
+                await window.wowDB.collection('waterplants').doc(user.uid).set(plantData);
+                
+                // 4. Also register role in standard users scope for unified auth handling
+                await window.wowDB.collection('users').doc(user.uid).set({
+                    name: plantData.ownerName,
+                    email: plantData.email,
+                    role: 'waterplant',
+                    facilityRefId: user.uid,
+                    createdAt: firebase.firestore.FieldValue.serverTimestamp()
+                });
+
+                showMessage('Application successfully submitted! You are now securely registered.');
+                form.reset();
+                fileNameDisplay.textContent = 'Click to upload facility photos';
+                fileNameDisplay.style.color = '#fff';
+                
+                setTimeout(() => {
+                    window.location.href = 'waterplantdashboard.html';
+                }, 2000);
+
+            } catch (error) {
+                let errMsg = error.message;
+                if (errMsg.includes('Missing or insufficient permissions') || error.code === 'permission-denied') {
+                    errMsg = "Firebase Error: Please update your Cloud Firestore Security Rules to allow writes (Cloud Firestore -> Rules).";
+                }
+                showMessage(errMsg, true);
+            } finally {
+                submitBtn.textContent = 'Submit Application';
+                submitBtn.disabled = false;
+            }
+        });
+    </script>
+</body>
+</html>

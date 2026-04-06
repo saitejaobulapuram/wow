@@ -1,0 +1,552 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>WOW Dashboard - Water On Wheels</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600;700&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --primary: #0071e3;
+            --accent: #00c6ff;
+            --text-main: #f5f5f7;
+            --text-muted: #a1a1a6;
+            --bg-color: #000000;
+            --nav-bg: rgba(0, 0, 0, 0.6);
+            --card-bg: rgba(25, 25, 25, 0.6);
+            --border-color: rgba(255, 255, 255, 0.1);
+        }
+
+        * { margin: 0; padding: 0; box-sizing: border-box; font-family: 'Inter', sans-serif; }
+
+        body {
+            background-color: var(--bg-color); color: var(--text-main);
+            min-height: 100vh; display: flex; flex-direction: column; overflow-x: hidden;
+        }
+
+        /* Ambient Glow */
+        .ambient-glow {
+            position: fixed; top: 0; left: 0; width: 100vw; height: 100vh;
+            background: radial-gradient(circle at top left, rgba(0, 198, 255, 0.1) 0%, transparent 60%);
+            pointer-events: none; z-index: 0;
+        }
+
+        /* Nav */
+        nav {
+            position: fixed; top: 0; width: 100%; height: 75px;
+            background: var(--nav-bg); backdrop-filter: saturate(180%) blur(20px); -webkit-backdrop-filter: saturate(180%) blur(20px);
+            border-bottom: 1px solid var(--border-color); z-index: 100;
+            display: flex; justify-content: space-between; align-items: center; padding: 0 5%;
+        }
+
+        .logo {
+            font-size: 1.5rem; font-weight: 700; letter-spacing: -0.5px;
+            background: linear-gradient(90deg, #fff, var(--accent)); -webkit-background-clip: text; background-clip: text; -webkit-text-fill-color: transparent;
+            text-decoration: none;
+        }
+
+        .nav-right { display: flex; gap: 15px; align-items: center; }
+
+        .btn-profile, .btn-logout {
+            padding: 8px 16px; border-radius: 20px; font-size: 0.9rem; cursor: pointer; transition: all 0.2s; text-decoration: none; font-weight: 600; text-align: center;
+        }
+
+        .btn-profile { background: rgba(0, 198, 255, 0.15); color: #00c6ff; border: 1px dashed #00c6ff; }
+        .btn-profile:hover { background: rgba(0, 198, 255, 0.25); }
+        .btn-logout { background: rgba(255,255,255,0.1); color: white; border: 1px solid var(--border-color); }
+        .btn-logout:hover { background: rgba(255,255,255,0.2); border-color: rgba(255,255,255,0.3); }
+
+        /* Main Dashboard Content */
+        .dashboard-container {
+            flex: 1; padding: 120px 5% 60px; z-index: 10; max-width: 1400px; margin: 0 auto; width: 100%;
+        }
+
+        .welcome-header { margin-bottom: 25px; animation: fadeUp 0.6s cubic-bezier(0.16, 1, 0.3, 1); }
+        .welcome-header h1 { font-size: 2.2rem; margin-bottom: 10px; letter-spacing: -1px; }
+        .welcome-header p { color: var(--text-muted); font-size: 1.1rem; }
+
+        /* Location Toolbar */
+        .loc-toolbar {
+            display: flex; gap: 10px; margin-bottom: 30px; animation: fadeUp 0.7s cubic-bezier(0.16, 1, 0.3, 1);
+            background: rgba(255,255,255,0.03); padding: 15px; border-radius: 16px; border: 1px solid var(--border-color);
+            align-items: center; max-width: 800px; flex-wrap: wrap;
+        }
+
+        .loc-input {
+            flex: 1; min-width: 250px; padding: 12px 15px; border-radius: 10px; border: 1px solid rgba(255,255,255,0.1);
+            background: rgba(0,0,0,0.5); color: #fff; font-size: 0.95rem; outline: none; transition: border 0.3s;
+        }
+        .loc-input:focus { border-color: var(--accent); }
+
+        .btn-loc {
+            padding: 12px 20px; border-radius: 10px; border: none; font-size: 0.9rem; font-weight: 600; cursor: pointer; transition: all 0.2s;
+        }
+        .btn-search { background: rgba(255,255,255,0.1); color: #fff; }
+        .btn-search:hover { background: rgba(255,255,255,0.2); }
+        .btn-gps { background: rgba(0, 198, 255, 0.15); color: var(--accent); border: 1px solid rgba(0, 198, 255, 0.3); }
+        .btn-gps:hover { background: rgba(0, 198, 255, 0.25); }
+
+        .nearby-header { margin-bottom: 25px; font-size: 1.8rem; letter-spacing: -0.5px; color: #fff; animation: fadeUp 0.8s cubic-bezier(0.16, 1, 0.3, 1); }
+
+        .cards-grid {
+            display: grid; grid-template-columns: repeat(auto-fill, minmax(320px, 1fr)); gap: 20px; animation: fadeUp 1s cubic-bezier(0.16, 1, 0.3, 1);
+        }
+
+        .plant-card {
+            background: linear-gradient(145deg, rgba(20,20,25,0.7), rgba(10,10,15,0.7));
+            border: 1px solid var(--border-color); border-radius: 20px; padding: 25px;
+            backdrop-filter: blur(20px); -webkit-backdrop-filter: blur(20px);
+            transition: transform 0.3s, box-shadow 0.3s; display: flex; flex-direction: column; justify-content: space-between;
+        }
+        
+        .plant-card:hover { transform: translateY(-5px); border-color: rgba(0, 198, 255, 0.3); }
+
+        .p-title { font-size: 1.3rem; font-weight: 700; color: #fff; margin-bottom: 5px; }
+        .p-dist { color: #3cff64; font-size: 0.9rem; font-weight: 600; margin-bottom: 12px; }
+        .p-btn {
+            background: linear-gradient(135deg, var(--primary), var(--accent)); color: #fff; padding: 12px; text-align: center;
+            border-radius: 12px; font-weight: 600; cursor: pointer; border: none; font-size: 0.95rem; margin-top: 15px; transition: transform 0.2s;
+        }
+        .p-btn:hover { transform: scale(1.02); box-shadow: 0 4px 15px rgba(0, 198, 255, 0.3); }
+
+        /* Order Modal */
+        .modal-overlay {
+            position: fixed; top: 0; left: 0; width: 100vw; height: 100vh; background: rgba(0,0,0,0.8);
+            backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px); z-index: 200;
+            display: none; align-items: center; justify-content: center; padding: 20px;
+        }
+        
+        .modal-content {
+            background: rgba(25, 25, 25, 0.95); border: 1px solid var(--border-color); border-radius: 24px;
+            width: 100%; max-width: 500px; padding: 35px; box-shadow: 0 20px 40px rgba(0,0,0,0.5);
+            animation: fetchUp 0.3s ease-out; position: relative;
+        }
+
+        .btn-close-modal {
+            position: absolute; top: 20px; right: 20px; background: transparent; border: none;
+            color: #888; font-size: 1.5rem; cursor: pointer; transition: color 0.2s;
+        }
+        .btn-close-modal:hover { color: #fff; }
+
+        .modal-title { font-size: 1.5rem; font-weight: 700; margin-bottom: 5px; color: #fff; }
+        .modal-subtitle { color: var(--accent); font-size: 0.9rem; margin-bottom: 25px; font-weight: 500; }
+
+        .order-item {
+            display: flex; justify-content: space-between; align-items: center; padding: 15px 0;
+            border-bottom: 1px solid rgba(255,255,255,0.05);
+        }
+        .order-item:last-child { border-bottom: none; }
+        
+        .order-info h4 { font-size: 1rem; font-weight: 600; color: #fff; margin-bottom: 4px; }
+        .order-info p { font-size: 0.85rem; color: var(--text-muted); }
+
+        .qty-controls { display: flex; align-items: center; gap: 10px; background: rgba(0,0,0,0.4); padding: 5px; border-radius: 10px; }
+        .qty-btn { background: rgba(255,255,255,0.1); border: none; color: #fff; width: 25px; height: 25px; border-radius: 6px; cursor: pointer; }
+        .qty-val { font-size: 0.9rem; font-weight: 600; min-width: 20px; text-align: center; }
+
+        .total-box {
+            margin-top: 25px; padding: 20px; background: rgba(0, 198, 255, 0.05); border: 1px dashed rgba(0, 198, 255, 0.3);
+            border-radius: 12px; display: flex; justify-content: space-between; align-items: center;
+        }
+        .total-box span { font-size: 1.1rem; color: var(--text-muted); font-weight: 500; }
+        .total-price { font-size: 1.6rem; font-weight: 700; color: #fff; }
+
+        .btn-checkout {
+            width: 100%; padding: 15px; border-radius: 12px; background: linear-gradient(135deg, var(--primary), var(--accent));
+            color: white; border: none; font-size: 1.1rem; font-weight: 600; cursor: pointer; margin-top: 15px; transition: transform 0.2s;
+        }
+        .btn-checkout:hover { transform: translateY(-2px); box-shadow: 0 5px 15px rgba(0, 198, 255, 0.4); }
+
+        @keyframes fadeUp { from { opacity: 0; transform: translateY(20px); } to { opacity: 1; transform: translateY(0); } }
+        @keyframes fetchUp { from { opacity: 0; transform: translateY(40px) scale(0.95); } to { opacity: 1; transform: translateY(0) scale(1); } }
+
+        .loader { display: flex; flex-direction: column; justify-content: center; align-items: center; gap: 10px; height: 50vh; font-size: 1.2rem; color: var(--accent); }
+
+        /* Responsive Design */
+        @media (max-width: 992px) {
+            .dashboard-container { padding: 100px 4% 40px; }
+            .cards-grid { grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); }
+            .welcome-header h1 { font-size: 1.8rem; }
+        }
+
+        @media (max-width: 768px) {
+            nav { height: 60px; padding: 0 3%; }
+            .logo { font-size: 1.2rem; }
+            .dashboard-container { padding: 80px 3% 30px; }
+            .welcome-header h1 { font-size: 1.5rem; }
+            .welcome-header p { font-size: 0.95rem; }
+            .nearby-header { font-size: 1.4rem; }
+            .loc-toolbar { flex-direction: column; padding: 12px; }
+            .loc-input { min-width: 100%; }
+            .btn-loc { width: 100%; text-align: center; }
+            .nav-right { gap: 8px; }
+            .btn-profile, .btn-logout { padding: 6px 12px; font-size: 0.8rem; }
+            .cards-grid { grid-template-columns: 1fr; gap: 15px; }
+            .plant-card { padding: 20px; border-radius: 16px; }
+            .p-title { font-size: 1.15rem; }
+            .modal-content { padding: 25px; border-radius: 18px; }
+            .modal-title { font-size: 1.3rem; }
+            .order-item { flex-direction: column; align-items: flex-start; gap: 10px; }
+            .qty-controls { align-self: flex-end; }
+        }
+
+        @media (max-width: 480px) {
+            .nav-right { flex-wrap: wrap; justify-content: flex-end; }
+            .btn-profile, .btn-logout { padding: 5px 10px; font-size: 0.75rem; }
+            .welcome-header h1 { font-size: 1.3rem; }
+            .nearby-header { font-size: 1.2rem; }
+            .modal-content { padding: 20px 15px; max-width: 100%; }
+            .total-box { flex-direction: column; gap: 10px; text-align: center; }
+            .total-price { font-size: 1.4rem; }
+            .btn-checkout { font-size: 1rem; padding: 13px; }
+        }
+    </style>
+</head>
+<body>
+    <div class="ambient-glow"></div>
+    
+    <nav>
+        <a href="index.html" class="logo">WOW Dash</a>
+        <div class="nav-right">
+            <a href="userorders.html" class="btn-profile" style="background: rgba(60, 255, 100, 0.1); color: #3cff64; border-color: rgba(60,255,100,0.3);">My Orders</a>
+            <a href="profile.html" class="btn-profile">Account Profile</a>
+            <button class="btn-logout" id="logout-btn">Log Out</button>
+        </div>
+    </nav>
+
+    <div class="dashboard-container">
+        <!-- Loader -->
+        <div class="loader" id="loader">Syncing secure profile...</div>
+
+        <!-- Dashboard Content -->
+        <div id="content-wrapper" style="display: none;">
+            <div class="welcome-header">
+                <h1>Welcome, <span id="display-name">User</span>!</h1>
+                <p>Explore your local WOW water network and order instantly.</p>
+            </div>
+
+            <!-- Custom Location Toolbar -->
+            <div class="loc-toolbar">
+                <input type="text" id="loc-search" class="loc-input" placeholder="Enter City, Area, or Pincode to search other locations...">
+                <button class="btn-loc btn-search" id="btn-search-loc">Search Map</button>
+                <button class="btn-loc btn-gps" id="btn-gps-loc">📍 Live GPS</button>
+            </div>
+
+            <h2 class="nearby-header">WOW Certified Facilities</h2>
+            <div id="gps-loader" style="color: var(--text-muted); font-size: 0.95rem; margin-bottom: 20px; background: rgba(255,255,255,0.05); padding: 15px; border-radius: 12px; display: inline-block;">
+                Locating nearby certified facilities... Please allow location access or search above.
+            </div>
+            
+            <div class="cards-grid" id="nearby-plants" style="display: none;">
+                <!-- Dynamically populated via JS -->
+            </div>
+        </div>
+    </div>
+
+    <!-- Order Modal -->
+    <div class="modal-overlay" id="order-modal">
+        <div class="modal-content">
+            <button class="btn-close-modal" onclick="closeOrderModal()">&times;</button>
+            <div class="modal-title" id="modal-plant-name">Facility Name</div>
+            <div class="modal-subtitle">Configure your delivery request</div>
+            
+            <div id="order-items-container">
+                <!-- Dynamically populated based on vendor pricing -->
+            </div>
+
+            <div style="margin-top: 20px;">
+                <label style="font-size: 0.85rem; color: var(--text-muted); text-transform: uppercase;">Exact Delivery Address / Door No.</label>
+                <textarea id="delivery-address" style="width: 100%; background: rgba(0,0,0,0.5); border: 1px solid rgba(255,255,255,0.1); border-radius: 10px; color: #fff; padding: 12px; margin-top: 8px; resize: vertical; min-height: 60px; font-family: inherit;" placeholder="Ex: Flat 4B, Blue Sky Apartments..."></textarea>
+            </div>
+
+            <div class="total-box">
+                <span>Total Amount:</span>
+                <div class="total-price">₹<span id="order-total-price">0</span></div>
+            </div>
+
+            <button class="btn-checkout" id="btn-checkout">Confirm Checkout</button>
+            <div id="checkout-msg" style="text-align: center; margin-top: 15px; font-size: 0.9rem; font-weight: 500; display: none;"></div>
+        </div>
+    </div>
+
+    <!-- Firebase SDKs -->
+    <script src="https://www.gstatic.com/firebasejs/8.10.1/firebase-app.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/8.10.1/firebase-auth.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/8.10.1/firebase-firestore.js"></script>
+    <script src="firebase-config.js"></script>
+    
+    <script>
+        let currentUserId = null;
+        let currentUserData = null;
+        let activePlantDoc = null; 
+        let activePricing = {};
+        let orderQuantities = {};
+
+        document.addEventListener('DOMContentLoaded', () => {
+            const logoutBtn = document.getElementById('logout-btn');
+            const searchBtn = document.getElementById('btn-search-loc');
+            const gpsBtn = document.getElementById('btn-gps-loc');
+            
+            // Listen for auth state
+            window.wowAuth.onAuthStateChanged(async (user) => {
+                if (user) {
+                    currentUserId = user.uid;
+                    try {
+                        const docRef = await window.wowDB.collection('users').doc(user.uid).get();
+                        
+                        if (docRef.exists) {
+                            currentUserData = docRef.data();
+                            document.getElementById('display-name').textContent = currentUserData.name || 'User';
+                        } else {
+                            document.getElementById('display-name').textContent = 'User';
+                        }
+                        
+                        document.getElementById('loader').style.display = 'none';
+                        document.getElementById('content-wrapper').style.display = 'block';
+
+                        // Default hook: Live GPS
+                        fetchLiveGPS();
+
+                    } catch (error) {
+                        console.error('Error fetching user data:', error);
+                        alert("Could not load secure profile. Check permissions.");
+                    }
+                } else {
+                    window.location.href = 'login.html';
+                }
+            });
+
+            // Handle Nav actions
+            searchBtn.addEventListener('click', async () => {
+                const query = document.getElementById('loc-search').value.trim();
+                if(!query) return;
+                
+                searchBtn.textContent = 'Searching...';
+                try {
+                    // Geocode utilizing OpenStreetMap free Nominatim API
+                    const resp = await fetch(`https://nominatim.openstreetmap.org/search?format=json&q=${encodeURIComponent(query)}`);
+                    const data = await resp.json();
+                    
+                    if(data && data.length > 0) {
+                        const lat = parseFloat(data[0].lat);
+                        const lon = parseFloat(data[0].lon);
+                        document.getElementById('gps-loader').style.display = 'block';
+                        document.getElementById('gps-loader').innerHTML = `Mapping facilities near: <strong style="color:var(--accent);">${data[0].display_name.substring(0,60)}...</strong>`;
+                        await mapPlantsByCoords(lat, lon);
+                    } else {
+                        alert("Location not found. Try a different city or pin code.");
+                    }
+                } catch(e) {
+                    console.error(e);
+                    alert("Geocoding failed. Try Live GPS.");
+                } finally {
+                    searchBtn.textContent = 'Search Map';
+                }
+            });
+
+            gpsBtn.addEventListener('click', fetchLiveGPS);
+
+            logoutBtn.addEventListener('click', () => {
+                window.wowAuth.signOut().then(() => { window.location.href = 'login.html'; });
+            });
+            
+            // Checkout 
+            document.getElementById('btn-checkout').addEventListener('click', submitOrder);
+        });
+
+        function fetchLiveGPS() {
+            const gpsLoader = document.getElementById('gps-loader');
+            document.getElementById('nearby-plants').style.display = 'none';
+            gpsLoader.style.display = 'inline-block';
+            gpsLoader.innerHTML = "Locating via Live GPS Device tracking...";
+
+            if (navigator.geolocation) {
+                navigator.geolocation.getCurrentPosition(
+                    (pos) => { mapPlantsByCoords(pos.coords.latitude, pos.coords.longitude); },
+                    (err) => { gpsLoader.innerHTML = "GPS Location denied. Please search your area manually above."; }
+                );
+            } else {
+                gpsLoader.innerHTML = "Device doesn't support geolocation mapping. Use search bar.";
+            }
+        }
+
+        const getDistance = (lat1, lon1, lat2, lon2) => {
+            const R = 6371; const dLat = (lat2 - lat1) * (Math.PI / 180); const dLon = (lon2 - lon1) * (Math.PI / 180);
+            const a = Math.sin(dLat/2) * Math.sin(dLat/2) + Math.cos(lat1*(Math.PI/180)) * Math.cos(lat2*(Math.PI/180)) * Math.sin(dLon/2) * Math.sin(dLon/2);
+            return R * (2 * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a))); 
+        };
+
+        async function mapPlantsByCoords(userLat, userLon) {
+            window.activeLat = userLat;
+            window.activeLon = userLon;
+
+            const gpsLoader = document.getElementById('gps-loader');
+            const plantsGrid = document.getElementById('nearby-plants');
+            try {
+                const snap = await window.wowDB.collection('waterplants').where('status', '==', 'approved').get();
+                if (snap.empty) {
+                    gpsLoader.innerHTML = "No approved facilities are operating yet."; return;
+                }
+
+                const results = [];
+                snap.forEach(doc => {
+                    const data = doc.data();
+                    if (data.location && data.location.latitude && data.location.longitude) {
+                        const devDist = getDistance(userLat, userLon, parseFloat(data.location.latitude), parseFloat(data.location.longitude));
+                        results.push({ id: doc.id, ...data, distanceKm: devDist });
+                    }
+                });
+
+                results.sort((a, b) => a.distanceKm - b.distanceKm);
+                
+                let uiStr = '';
+                results.forEach((plant, idx) => {
+                    const safeObj = encodeURIComponent(JSON.stringify(plant));
+                    
+                    uiStr += `
+                        <div class="plant-card">
+                            <div>
+                                <div class="p-title">${plant.plantName}</div>
+                                <div class="p-dist">📍 ${plant.distanceKm.toFixed(1)} km out</div>
+                                
+                                <div style="margin:15px 0; background:rgba(0,0,0,0.5); padding:12px; border-radius:10px; border:1px solid rgba(255,255,255,0.05);">
+                                    <div style="font-size:0.8rem; text-transform:uppercase; color:var(--text-muted); margin-bottom:8px; font-weight:600;">Standard Tariffs</div>
+                                    <div style="display:flex; justify-content:space-between; font-size:0.9rem; margin-bottom:6px;">
+                                        <span style="color:#ddd;">25L Single Can:</span>
+                                        <span style="color:#fff; font-weight:600;">₹${plant.pricing?.can25 || 'N/A'}</span>
+                                    </div>
+                                    <div style="display:flex; justify-content:space-between; font-size:0.9rem;">
+                                        <span style="color:#ddd;">Monthly Pack:</span>
+                                        <span style="color:#fff; font-weight:600;">₹${plant.pricing?.monthly || 'N/A'}</span>
+                                    </div>
+                                </div>
+                            </div>
+                            <button class="p-btn" onclick="openOrderModal('${encodeURIComponent(plant.id)}', '${encodeURIComponent(plant.plantName)}', '${encodeURIComponent(JSON.stringify(plant.pricing || {}))}')">Add items to Cart</button>
+                        </div>
+                    `;
+                });
+
+                gpsLoader.style.display = 'none';
+                plantsGrid.innerHTML = uiStr;
+                plantsGrid.style.display = 'grid';
+
+            } catch(e) {
+                console.error("Fetch err:", e); gpsLoader.innerHTML = "Error fetching network.";
+            }
+        }
+
+        // Cart Modal Logic
+        function openOrderModal(encId, encName, encPricing) {
+            activePlantDoc = decodeURIComponent(encId);
+            const pName = decodeURIComponent(encName);
+            activePricing = JSON.parse(decodeURIComponent(encPricing));
+            orderQuantities = { can25: 0, monthly: 0, yearly: 0, events: 0 };
+            
+            document.getElementById('modal-plant-name').innerText = pName;
+            document.getElementById('order-total-price').innerText = '0';
+            document.getElementById('checkout-msg').style.display = 'none';
+
+            const container = document.getElementById('order-items-container');
+            let itemsHtml = '';
+
+            const renderItemRow = (key, label, desc, price) => {
+                if(!price) return '';
+                return `
+                    <div class="order-item">
+                        <div class="order-info">
+                            <h4>${label}</h4>
+                            <p>${desc} • ₹${price}</p>
+                        </div>
+                        <div class="qty-controls">
+                            <button class="qty-btn" onclick="updateQty('${key}', -1)">-</button>
+                            <span class="qty-val" id="qty-${key}">0</span>
+                            <button class="qty-btn" onclick="updateQty('${key}', 1)">+</button>
+                        </div>
+                    </div>
+                `;
+            };
+
+            itemsHtml += renderItemRow('can25', '25L Refill Can', 'Immediate delivery', activePricing.can25);
+            itemsHtml += renderItemRow('monthly', 'Monthly Package', '30 Days Supply', activePricing.monthly);
+            itemsHtml += renderItemRow('yearly', 'Yearly Agreement', 'Annual coverage', activePricing.yearly);
+            itemsHtml += renderItemRow('events', 'Bulk/Event Order', 'Per 100L Tier', activePricing.events);
+
+            if(itemsHtml === '') itemsHtml = `<p style="color:var(--text-muted); text-align:center;">This vendor hasn't set pricing yet.</p>`;
+            
+            container.innerHTML = itemsHtml;
+            document.getElementById('order-modal').style.display = 'flex';
+        }
+
+        function closeOrderModal() { document.getElementById('order-modal').style.display = 'none'; }
+
+        function updateQty(key, delta) {
+            let newVal = orderQuantities[key] + delta;
+            if(newVal < 0) newVal = 0;
+            orderQuantities[key] = newVal;
+            document.getElementById(`qty-${key}`).innerText = newVal;
+            
+            // Recalculate total
+            let total = 0;
+            if(orderQuantities.can25 > 0) total += orderQuantities.can25 * Number(activePricing.can25);
+            if(orderQuantities.monthly > 0) total += orderQuantities.monthly * Number(activePricing.monthly);
+            if(orderQuantities.yearly > 0) total += orderQuantities.yearly * Number(activePricing.yearly);
+            if(orderQuantities.events > 0) total += orderQuantities.events * Number(activePricing.events);
+            
+            document.getElementById('order-total-price').innerText = total;
+        }
+
+        async function submitOrder() {
+            const totalStr = document.getElementById('order-total-price').innerText;
+            if(totalStr === '0') return;
+
+            const addressVal = document.getElementById('delivery-address').value.trim();
+            if(!addressVal) {
+                alert("Please provide an exact delivery address (Door No, Flat, Street).");
+                return;
+            }
+
+            const btn = document.getElementById('btn-checkout');
+            const msg = document.getElementById('checkout-msg');
+            btn.textContent = 'Transmitting Order...'; btn.disabled = true;
+            
+            const otpCode = Math.floor(100000 + Math.random() * 900000).toString();
+
+            const payload = {
+                userId: currentUserId,
+                customerName: currentUserData.name || 'WOW User',
+                customerPhone: currentUserData.mobileno || '',
+                plantId: activePlantDoc,
+                plantName: document.getElementById('modal-plant-name').innerText,
+                quantities: orderQuantities,
+                totalAmount: Number(totalStr),
+                deliveryAddress: addressVal,
+                coordinates: {
+                    lat: window.activeLat || null,
+                    lon: window.activeLon || null
+                },
+                deliveryOTP: otpCode,
+                status: 'pending',
+                orderDate: firebase.firestore.FieldValue.serverTimestamp()
+            };
+
+            try {
+                await window.wowDB.collection('orders').add(payload);
+                msg.style.color = 'var(--success)';
+                msg.textContent = 'Order successfully sent to Vendor!';
+                msg.style.display = 'block';
+                setTimeout(() => {
+                    closeOrderModal();
+                    msg.style.display = 'none';
+                }, 2000);
+            } catch (err) {
+                console.error(err);
+                msg.style.color = 'var(--danger)';
+                msg.textContent = 'Transmission failed. Try again.';
+                msg.style.display = 'block';
+            } finally {
+                btn.textContent = 'Confirm Checkout'; btn.disabled = false;
+            }
+        }
+    </script>
+</body>
+</html>
